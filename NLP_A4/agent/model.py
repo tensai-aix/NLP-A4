@@ -28,6 +28,10 @@ def local_deepseek_key():
 class DemoModel:
     """用固定的对话流程演示一次查询修正。"""
 
+    def __init__(self, start_with_error: bool = True):
+        """普通演示先故意查错表，故障实验则从有效查询开始。"""
+        self.start_with_error = start_with_error
+
     def __call__(self, messages, tools):
         """按预设顺序发起查询，并使用实际查询结果生成答案。"""
         results = [message for message in messages if message["role"] == "tool"]
@@ -37,7 +41,7 @@ class DemoModel:
                 count = feedback["data"]["rows"][0][0]
                 return {"content": f"公司共有 {count} 名员工。"}
 
-        table = "employee" if not results else "employees"
+        table = "employee" if self.start_with_error and not results else "employees"
         return {"tool_calls": [{
             "id": f"demo-{len(results) + 1}",
             "type": "function",

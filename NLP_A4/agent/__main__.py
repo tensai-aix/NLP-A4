@@ -11,6 +11,7 @@ from sql_query_executor import SQLQueryExecutor, resolve_db
 from .faults import FAULT_KINDS, FaultPlan
 from .loop import MinimalAgent
 from .model import ChatModel, DEMO_QUESTION, DemoModel
+from .recovery import RECOVERY_STRATEGIES
 
 
 def print_result(result, trace):
@@ -43,6 +44,8 @@ def main():
     mode.add_argument("--question", help="通过支持工具调用的模型运行真实问答")
     parser.add_argument("--db", help="SQLite 数据库路径")
     parser.add_argument("--max-turns", type=int, default=5)
+    parser.add_argument("--max-tool-calls", type=int, default=4, help="每个问题的工具尝试上限")
+    parser.add_argument("--strategy", choices=RECOVERY_STRATEGIES, default="typed", help="故障恢复策略")
     parser.add_argument("--fault", choices=FAULT_KINDS, help="模拟故障类型")
     parser.add_argument("--fault-target-call", type=int, default=1, help="从 1 开始的目标调用序号")
     parser.add_argument("--trace", action="store_true", help="输出工具反馈与统计")
@@ -55,8 +58,11 @@ def main():
 
     db, temporary = resolve_db(args.db)
     try:
-        model = DemoModel() if args.demo else ChatModel()
-        agent = MinimalAgent(model, SQLQueryExecutor(db), max_turns=args.max_turns, fault_plan=fault_plan)
+        model = DemoModel(start_with_error=fault_plan is None) if args.demo else ChatModel()
+        agent = MinimalAgent(
+            model, SQLQueryExecutor(db), max_turns=args.max_turns, fault_plan=fault_plan,
+            strategy=args.strategy, max_tool_calls=args.max_tool_calls,
+        )
         if not args.demo and args.question is None:
             return run_interactive(agent, args.trace)
         result = agent.run(DEMO_QUESTION if args.demo else args.question)

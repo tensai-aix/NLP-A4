@@ -1,0 +1,42 @@
+"""根据工具错误决定重试、请求模型修正还是停止。"""
+
+RECOVERY_STRATEGIES = ("retry", "typed", "bounded")
+
+BLOCKED_ERRORS = frozenset({"permission_denied", "multi_statement", "unsafe_keyword"})
+REPAIRABLE_ERRORS = frozenset({
+    "invalid_args", "invalid_json", "unknown_tool", "syntax_error",
+    "unknown_table", "unknown_column", "datatype_mismatch",
+})
+
+
+class RecoveryPolicy:
+    """保存单次问答的恢复策略及已用额度。"""
+
+    def __init__(self, strategy: str):
+        """校验策略名，并初始化原样重试和模型修正计数。"""
+        if strategy not in RECOVERY_STRATEGIES:
+            raise ValueError(f"未知恢复策略：{strategy}")
+        self.strategy = strategy
+        self.retries = 0
+        self.repairs = 0
+
+    def decide(self, error: dict, remaining_tools: int) -> str:
+        """消耗相应的恢复额度，并返回下一步动作。"""
+        kind = error.get("error_type")
+        if kind in BLOCKED_ERRORS or remaining_tools <= 0:
+            return "stop"
+
+        if self.strategy == "retry":
+            return "retry_same"
+        if self.strategy == "typed":
+            return "ask_model"
+
+        # 有界策略分别限制瞬时错误重试和参数修正，各最多一次。
+        if error.get("retryable"):
+            if self.retries == 0:
+                self.retries += 1
+                return "retry_same"
+        elif kind in REPAIRABLE_ERRORS and self.repairs == 0:
+            self.repairs += 1
+            return "ask_model"
+        return "stop"

@@ -8,9 +8,9 @@ from .faults import FaultController
 
 def execute_call(
     executor, call: dict, *, fault_controller: FaultController | None = None,
-    trace: dict | None = None,
+    trace: dict | None = None, previous_attempt: dict | None = None,
 ) -> tuple[str, bool]:
-    """校验工具调用并执行查询，返回 JSON 反馈和成功标记。"""
+    """执行模型请求或重放上次实际入参，返回 JSON 反馈和成功标记。"""
     function = call.get("function") or {}
     if function.get("name") != executor.schema["name"]:
         return '{"status":"error","error_type":"unknown_tool"}', False
@@ -21,7 +21,13 @@ def execute_call(
     if trace is not None:
         trace["proposed_args"] = deepcopy(args)
     prior_triggers = fault_controller.trigger_count if fault_controller is not None else 0
-    actual = fault_controller.before_execute(call, args) if fault_controller is not None else args
+    if previous_attempt is not None:
+        # 原样重试复用失败入参，不再走参数篡改；执行器内的瞬时故障钩子仍生效。
+        actual = deepcopy(previous_attempt["actual_args"])
+    elif fault_controller is not None:
+        actual = fault_controller.before_execute(call, args)
+    else:
+        actual = args
     result = executor.execute(actual)
     if trace is not None:
         trace["actual_args"] = deepcopy(actual)
@@ -30,5 +36,8 @@ def execute_call(
             if fault_controller is not None and fault_controller.trigger_count > prior_triggers
             else None
         )
-    feedback = json.dumps(result.to_dict(), ensure_ascii=False)
+    payload = result.to_dict()
+    if result.is_error and actual != args:
+        payload["attempted_args"] = actual
+    feedback = json.dumps(payload, ensure_ascii=False)
     return feedback, not result.is_error
