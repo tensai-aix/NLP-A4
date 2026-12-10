@@ -6,3 +6,11 @@ __pycache__/
 data/test_2_1_*/
 data/.legacy-test-temp/
 ~$*.docx
+
+# 离线冒烟产物（替身模型跑的，不是实验数据，不上传）
+runs/eval_smoke1.*
+runs/eval_mytest.*
+runs/eval_full_offline.*
+runs/summary_smoke1.*
+runs/summary_mytest.*
+runs/summary_full_offline.*

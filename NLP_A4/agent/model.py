@@ -31,9 +31,15 @@ class DemoModel:
     def __init__(self, start_with_error: bool = True):
         """普通演示先故意查错表，故障实验则从有效查询开始。"""
         self.start_with_error = start_with_error
+        self.usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "calls": 0}
+
+    def usage_snapshot(self):
+        """与 ChatModel 同名的用量接口；离线替身不产生真实用量。"""
+        return dict(self.usage)
 
     def __call__(self, messages, tools):
         """按预设顺序发起查询，并使用实际查询结果生成答案。"""
+        self.usage["calls"] += 1
         results = [message for message in messages if message["role"] == "tool"]
         if results:
             feedback = json.loads(results[-1]["content"])
@@ -64,10 +70,23 @@ class ChatModel:
         if not self.key:
             raise KeyError("DEEPSEEK_API_KEY" if self.is_deepseek else "A4_API_KEY")
         self.url = base_url + "/chat/completions"
+        # 可选：评测时固定采样随机性；不设置时请求体与原来完全一致。
+        temperature = os.getenv("A4_TEMPERATURE")
+        self.temperature = float(temperature) if temperature not in (None, "") else None
+        # 累计用量，供评测器汇总；每个 trial 用独立 ChatModel 实例即可隔离。
+        self.usage = {
+            "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "calls": 0,
+        }
+
+    def usage_snapshot(self):
+        """返回当前累计用量的副本，避免评测器持有内部字典。"""
+        return dict(self.usage)
 
     def __call__(self, messages, tools):
         """发送聊天请求，并从响应中提取文字和工具调用。"""
         body = {"model": self.model, "messages": messages, "tools": tools}
+        if self.temperature is not None:
+            body["temperature"] = self.temperature
         if self.is_deepseek:
             # 当前工具循环没有保存思考模式所需的推理历史，因此关闭思考模式。
             body["thinking"] = {"type": "disabled"}
@@ -83,6 +102,19 @@ class ChatModel:
             raise RuntimeError(f"Model API returned HTTP {exc.code}") from exc
         except (URLError, TimeoutError) as exc:
             raise RuntimeError("Model API connection failed or timed out") from exc
+        # 用量缺失时记 0，不让评测因缺字段崩溃；键名对齐各兼容接口常见写法。
+        usage = payload.get("usage") or {}
+        self.usage["calls"] += 1
+        for target, names in (
+            ("prompt_tokens", ("prompt_tokens", "input_tokens")),
+            ("completion_tokens", ("completion_tokens", "output_tokens")),
+            ("total_tokens", ("total_tokens",)),
+        ):
+            for name in names:
+                value = usage.get(name)
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    self.usage[target] += int(value)
+                    break
         try:
             message = payload["choices"][0]["message"]
             calls = message.get("tool_calls") or []
