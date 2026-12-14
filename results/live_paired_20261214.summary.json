@@ -1,0 +1,1670 @@
+{
+  "experiment": {
+    "run_id": "live_paired_20261214_5fc90b5d",
+    "config_sha256": "e392d6b5ceb3a73f331e056cd7e7637dc65d41f060dc6f26587da472132d369e",
+    "settings": {
+      "mode": "live",
+      "model": {
+        "name": "deepseek-flash",
+        "temperature": null,
+        "host": "api.deepseek.com",
+        "endpoint_sha256": "948f1ecb6b48f91adc4e110d0351cd172b16450e9936d358992e0dfad7b863f3"
+      },
+      "code_sha256": "77f64d8a020e269452dbd62c6e44058d80b5a02cf6ab8e48b4c577d529d67637",
+      "bank_sha256": "152d2921490b26fd1c37dd89a342093841ff720b56f7a7bf6dcf7bd6a15052e8",
+      "db_sha256": "05761d36c5024d4bdc6b6845df8f0cce1d4033125c982d8ee3e9b2edf5f1a24e",
+      "question_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08",
+        "Q09",
+        "Q10",
+        "Q11",
+        "Q12",
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q16",
+        "Q17",
+        "Q18",
+        "Q19",
+        "Q20",
+        "Q21",
+        "Q22",
+        "Q23",
+        "Q24",
+        "Q25",
+        "Q26",
+        "Q27",
+        "Q28",
+        "Q29",
+        "Q30",
+        "Q31",
+        "Q32",
+        "Q33",
+        "Q34",
+        "Q35",
+        "Q36",
+        "Q37",
+        "Q38",
+        "Q39",
+        "Q40",
+        "Q41",
+        "Q42",
+        "Q43",
+        "Q44",
+        "Q45",
+        "Q46",
+        "Q47",
+        "Q48",
+        "Q49",
+        "Q50",
+        "Q51",
+        "Q52",
+        "Q53",
+        "Q54",
+        "Q55",
+        "Q56",
+        "Q57",
+        "Q58",
+        "Q59",
+        "Q60",
+        "Q61",
+        "Q62",
+        "Q63",
+        "Q64",
+        "Q65",
+        "Q66",
+        "Q67",
+        "Q68",
+        "Q69",
+        "Q70",
+        "Q71",
+        "Q72",
+        "Q73",
+        "Q74",
+        "Q75",
+        "Q76",
+        "Q77",
+        "Q78",
+        "Q79",
+        "Q80",
+        "Q81",
+        "Q82",
+        "Q83",
+        "Q84",
+        "Q85",
+        "Q86",
+        "Q87",
+        "Q88",
+        "Q89",
+        "Q90",
+        "Q91",
+        "Q92",
+        "Q93",
+        "Q94",
+        "Q95",
+        "Q96",
+        "Q97",
+        "Q98",
+        "Q99",
+        "Q100"
+      ],
+      "faults": [
+        {
+          "kind": "clean",
+          "target_call": 1,
+          "config": {}
+        },
+        {
+          "kind": "timeout_once",
+          "target_call": 1,
+          "config": {}
+        },
+        {
+          "kind": "rate_limit_once",
+          "target_call": 1,
+          "config": {}
+        },
+        {
+          "kind": "invalid_args_once",
+          "target_call": 1,
+          "config": {
+            "args": {}
+          }
+        },
+        {
+          "kind": "unknown_column_once",
+          "target_call": 1,
+          "config": {
+            "column": "salery"
+          }
+        }
+      ],
+      "variants": [
+        {
+          "strategy": "retry",
+          "max_repairs": 1
+        },
+        {
+          "strategy": "typed",
+          "max_repairs": 1
+        },
+        {
+          "strategy": "bounded",
+          "max_repairs": 1
+        }
+      ],
+      "max_turns": 5,
+      "max_tool_calls": 4,
+      "max_retries": 1,
+      "repeat": 2,
+      "paired_first_call": true,
+      "prices": {
+        "price_in": null,
+        "price_out": null,
+        "price_in_cache_hit": null
+      }
+    },
+    "workers_at_finish": 24,
+    "shared_usage": {
+      "calls": 200,
+      "prompt_tokens": 139726,
+      "completion_tokens": 24560,
+      "total_tokens": 164286,
+      "missing_usage_calls": 0,
+      "prompt_cache_hit_tokens": 89728,
+      "prompt_cache_miss_tokens": 49998,
+      "missing_cache_usage_calls": 0
+    },
+    "provider_usage": {
+      "calls": 4514,
+      "prompt_tokens": 5228507,
+      "completion_tokens": 379873,
+      "total_tokens": 5608380,
+      "missing_usage_calls": 1,
+      "prompt_cache_hit_tokens": 4185495,
+      "prompt_cache_miss_tokens": 1043012,
+      "missing_cache_usage_calls": 1
+    },
+    "provider_cost_cny": null
+  },
+  "by_condition": [
+    {
+      "fault": "clean",
+      "strategy": "bounded",
+      "max_retries": 1,
+      "max_repairs": 1,
+      "trials": 200,
+      "started_at": "2026-12-14T00:26:56.754943+00:00",
+      "finished_at": "2026-12-14T00:57:42.666313+00:00",
+      "avg_elapsed_ms": 23547.79,
+      "correct": 153,
+      "accuracy": 0.765,
+      "accuracy_by_repeat": {
+        "1": 0.78,
+        "2": 0.75
+      },
+      "invalid_format": 4,
+      "not_ok": 7,
+      "model_errors": 0,
+      "fault_injected_trials": 0,
+      "fault_triggered_trials": 0,
+      "recovery_rate": null,
+      "recovery_denominator": 0,
+      "tool_recovery_rate": null,
+      "evidence_recovery_rate": null,
+      "query_succeeded_trials": 199,
+      "query_rows_matched_trials": 100,
+      "failure_stages": {
+        "answer_format": 4,
+        "execution_incomplete": 7,
+        "no_matching_query_rows": 36
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 429539,
+      "tokens_completion": 43019,
+      "tokens_total": 472558,
+      "tokens_per_success": 3088.61,
+      "tokens_prompt_cache_hit": 327653,
+      "tokens_prompt_cache_miss": 101886,
+      "model_calls": 451,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 2.255,
+      "avg_tool_attempts": 1.415,
+      "budget_stopped": 6,
+      "side_effect_retries": 0,
+      "side_effect_duplicate_queries": 0,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 2,
+        "losses": 10,
+        "ties": 164,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "clean",
+      "strategy": "retry",
+      "max_retries": null,
+      "max_repairs": null,
+      "trials": 200,
+      "started_at": "2026-12-14T00:26:35.835135+00:00",
+      "finished_at": "2026-12-14T00:57:12.324576+00:00",
+      "avg_elapsed_ms": 23069.46,
+      "correct": 157,
+      "accuracy": 0.785,
+      "accuracy_by_repeat": {
+        "1": 0.79,
+        "2": 0.78
+      },
+      "invalid_format": 3,
+      "not_ok": 8,
+      "model_errors": 0,
+      "fault_injected_trials": 0,
+      "fault_triggered_trials": 0,
+      "recovery_rate": null,
+      "recovery_denominator": 0,
+      "tool_recovery_rate": null,
+      "evidence_recovery_rate": null,
+      "query_succeeded_trials": 197,
+      "query_rows_matched_trials": 101,
+      "failure_stages": {
+        "answer_format": 3,
+        "execution_incomplete": 8,
+        "no_matching_query_rows": 32
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 421172,
+      "tokens_completion": 41183,
+      "tokens_total": 462355,
+      "tokens_per_success": 2944.94,
+      "tokens_prompt_cache_hit": 304764,
+      "tokens_prompt_cache_miss": 116408,
+      "model_calls": 445,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 2.225,
+      "avg_tool_attempts": 1.445,
+      "budget_stopped": 8,
+      "side_effect_retries": 9,
+      "side_effect_duplicate_queries": 9,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 176,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "clean",
+      "strategy": "typed",
+      "max_retries": null,
+      "max_repairs": null,
+      "trials": 200,
+      "started_at": "2026-12-14T00:26:46.312888+00:00",
+      "finished_at": "2026-12-14T00:57:22.227175+00:00",
+      "avg_elapsed_ms": 23280.04,
+      "correct": 155,
+      "accuracy": 0.775,
+      "accuracy_by_repeat": {
+        "1": 0.79,
+        "2": 0.76
+      },
+      "invalid_format": 2,
+      "not_ok": 6,
+      "model_errors": 0,
+      "fault_injected_trials": 0,
+      "fault_triggered_trials": 0,
+      "recovery_rate": null,
+      "recovery_denominator": 0,
+      "tool_recovery_rate": null,
+      "evidence_recovery_rate": null,
+      "query_succeeded_trials": 200,
+      "query_rows_matched_trials": 96,
+      "failure_stages": {
+        "answer_format": 2,
+        "execution_incomplete": 6,
+        "no_matching_query_rows": 37
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 422326,
+      "tokens_completion": 41708,
+      "tokens_total": 464034,
+      "tokens_per_success": 2993.77,
+      "tokens_prompt_cache_hit": 320362,
+      "tokens_prompt_cache_miss": 101964,
+      "model_calls": 446,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 2.23,
+      "avg_tool_attempts": 1.415,
+      "budget_stopped": 6,
+      "side_effect_retries": 0,
+      "side_effect_duplicate_queries": 0,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 3,
+        "losses": 7,
+        "ties": 166,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "invalid_args_once",
+      "strategy": "bounded",
+      "max_retries": 1,
+      "max_repairs": 1,
+      "trials": 200,
+      "started_at": "2026-12-14T00:28:51.303901+00:00",
+      "finished_at": "2026-12-14T01:00:40.552155+00:00",
+      "avg_elapsed_ms": 33240.28,
+      "correct": 144,
+      "accuracy": 0.72,
+      "accuracy_by_repeat": {
+        "1": 0.75,
+        "2": 0.69
+      },
+      "invalid_format": 1,
+      "not_ok": 10,
+      "model_errors": 0,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.72,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 1.0,
+      "evidence_recovery_rate": 0.52,
+      "query_succeeded_trials": 200,
+      "query_rows_matched_trials": 104,
+      "failure_stages": {
+        "answer_format": 1,
+        "answer_mismatch_with_evidence": 1,
+        "execution_incomplete": 10,
+        "no_matching_query_rows": 44
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 641686,
+      "tokens_completion": 63743,
+      "tokens_total": 705429,
+      "tokens_per_success": 4898.81,
+      "tokens_prompt_cache_hit": 496983,
+      "tokens_prompt_cache_miss": 144703,
+      "model_calls": 641,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 3.205,
+      "avg_tool_attempts": 2.305,
+      "budget_stopped": 9,
+      "side_effect_retries": 0,
+      "side_effect_duplicate_queries": 0,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 135,
+        "losses": 0,
+        "ties": 41,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "invalid_args_once",
+      "strategy": "retry",
+      "max_retries": null,
+      "max_repairs": null,
+      "trials": 200,
+      "started_at": "2026-12-14T00:28:30.431023+00:00",
+      "finished_at": "2026-12-14T01:00:01.005616+00:00",
+      "avg_elapsed_ms": 10494.33,
+      "correct": 0,
+      "accuracy": 0.0,
+      "accuracy_by_repeat": {
+        "1": 0.0,
+        "2": 0.0
+      },
+      "invalid_format": 0,
+      "not_ok": 200,
+      "model_errors": 0,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.0,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 0.0,
+      "evidence_recovery_rate": 0.0,
+      "query_succeeded_trials": 0,
+      "query_rows_matched_trials": 0,
+      "failure_stages": {
+        "execution_incomplete": 200
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 139726,
+      "tokens_completion": 24560,
+      "tokens_total": 164286,
+      "tokens_per_success": null,
+      "tokens_prompt_cache_hit": 89728,
+      "tokens_prompt_cache_miss": 49998,
+      "model_calls": 200,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 1.0,
+      "avg_tool_attempts": 4.0,
+      "budget_stopped": 200,
+      "side_effect_retries": 600,
+      "side_effect_duplicate_queries": 0,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 176,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "invalid_args_once",
+      "strategy": "typed",
+      "max_retries": null,
+      "max_repairs": null,
+      "trials": 200,
+      "started_at": "2026-12-14T00:28:30.434885+00:00",
+      "finished_at": "2026-12-14T01:00:21.133477+00:00",
+      "avg_elapsed_ms": 33145.74,
+      "correct": 151,
+      "accuracy": 0.755,
+      "accuracy_by_repeat": {
+        "1": 0.74,
+        "2": 0.77
+      },
+      "invalid_format": 3,
+      "not_ok": 9,
+      "model_errors": 0,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.755,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 1.0,
+      "evidence_recovery_rate": 0.515,
+      "query_succeeded_trials": 200,
+      "query_rows_matched_trials": 103,
+      "failure_stages": {
+        "answer_format": 3,
+        "execution_incomplete": 9,
+        "no_matching_query_rows": 37
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 643001,
+      "tokens_completion": 64387,
+      "tokens_total": 707388,
+      "tokens_per_success": 4684.69,
+      "tokens_prompt_cache_hit": 491256,
+      "tokens_prompt_cache_miss": 151745,
+      "model_calls": 639,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 3.195,
+      "avg_tool_attempts": 2.295,
+      "budget_stopped": 9,
+      "side_effect_retries": 0,
+      "side_effect_duplicate_queries": 0,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 139,
+        "losses": 0,
+        "ties": 37,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "rate_limit_once",
+      "strategy": "bounded",
+      "max_retries": 1,
+      "max_repairs": 1,
+      "trials": 200,
+      "started_at": "2026-12-14T00:28:20.009480+00:00",
+      "finished_at": "2026-12-14T01:00:01.002611+00:00",
+      "avg_elapsed_ms": 22969.25,
+      "correct": 152,
+      "accuracy": 0.76,
+      "accuracy_by_repeat": {
+        "1": 0.77,
+        "2": 0.75
+      },
+      "invalid_format": 4,
+      "not_ok": 9,
+      "model_errors": 0,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.76,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 1.0,
+      "evidence_recovery_rate": 0.495,
+      "query_succeeded_trials": 200,
+      "query_rows_matched_trials": 99,
+      "failure_stages": {
+        "answer_format": 4,
+        "execution_incomplete": 9,
+        "no_matching_query_rows": 35
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 411294,
+      "tokens_completion": 40771,
+      "tokens_total": 452065,
+      "tokens_per_success": 2974.11,
+      "tokens_prompt_cache_hit": 313325,
+      "tokens_prompt_cache_miss": 97969,
+      "model_calls": 441,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 2.205,
+      "avg_tool_attempts": 2.35,
+      "budget_stopped": 9,
+      "side_effect_retries": 200,
+      "side_effect_duplicate_queries": 200,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 6,
+        "losses": 5,
+        "ties": 165,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "rate_limit_once",
+      "strategy": "retry",
+      "max_retries": null,
+      "max_repairs": null,
+      "trials": 200,
+      "started_at": "2026-12-14T00:27:48.724596+00:00",
+      "finished_at": "2026-12-14T00:59:11.814227+00:00",
+      "avg_elapsed_ms": 22831.45,
+      "correct": 150,
+      "accuracy": 0.75,
+      "accuracy_by_repeat": {
+        "1": 0.75,
+        "2": 0.75
+      },
+      "invalid_format": 1,
+      "not_ok": 16,
+      "model_errors": 1,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.75,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 0.985,
+      "evidence_recovery_rate": 0.485,
+      "query_succeeded_trials": 197,
+      "query_rows_matched_trials": 97,
+      "failure_stages": {
+        "answer_format": 1,
+        "execution_incomplete": 15,
+        "model_api": 1,
+        "no_matching_query_rows": 33
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 407457,
+      "tokens_completion": 40729,
+      "tokens_total": 448186,
+      "tokens_per_success": null,
+      "tokens_prompt_cache_hit": 309098,
+      "tokens_prompt_cache_miss": 98359,
+      "model_calls": 438,
+      "model_calls_without_usage": 1,
+      "model_calls_without_cache_usage": 1,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 2.19,
+      "avg_tool_attempts": 2.39,
+      "budget_stopped": 15,
+      "side_effect_retries": 206,
+      "side_effect_duplicate_queries": 206,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 176,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "rate_limit_once",
+      "strategy": "typed",
+      "max_retries": null,
+      "max_repairs": null,
+      "trials": 200,
+      "started_at": "2026-12-14T00:27:59.114708+00:00",
+      "finished_at": "2026-12-14T00:59:41.180206+00:00",
+      "avg_elapsed_ms": 33009.63,
+      "correct": 139,
+      "accuracy": 0.695,
+      "accuracy_by_repeat": {
+        "1": 0.7,
+        "2": 0.69
+      },
+      "invalid_format": 3,
+      "not_ok": 10,
+      "model_errors": 0,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.695,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 1.0,
+      "evidence_recovery_rate": 0.475,
+      "query_succeeded_trials": 200,
+      "query_rows_matched_trials": 95,
+      "failure_stages": {
+        "answer_format": 3,
+        "execution_incomplete": 10,
+        "no_matching_query_rows": 48
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 635222,
+      "tokens_completion": 64212,
+      "tokens_total": 699434,
+      "tokens_per_success": 5031.9,
+      "tokens_prompt_cache_hit": 483840,
+      "tokens_prompt_cache_miss": 151382,
+      "model_calls": 635,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 3.175,
+      "avg_tool_attempts": 2.275,
+      "budget_stopped": 10,
+      "side_effect_retries": 0,
+      "side_effect_duplicate_queries": 198,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 5,
+        "losses": 15,
+        "ties": 156,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "timeout_once",
+      "strategy": "bounded",
+      "max_retries": 1,
+      "max_repairs": 1,
+      "trials": 200,
+      "started_at": "2026-12-14T00:27:38.375392+00:00",
+      "finished_at": "2026-12-14T00:58:52.410640+00:00",
+      "avg_elapsed_ms": 22811.49,
+      "correct": 147,
+      "accuracy": 0.735,
+      "accuracy_by_repeat": {
+        "1": 0.77,
+        "2": 0.7
+      },
+      "invalid_format": 1,
+      "not_ok": 11,
+      "model_errors": 0,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.735,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 1.0,
+      "evidence_recovery_rate": 0.5,
+      "query_succeeded_trials": 200,
+      "query_rows_matched_trials": 100,
+      "failure_stages": {
+        "answer_format": 1,
+        "answer_mismatch_with_evidence": 1,
+        "execution_incomplete": 11,
+        "no_matching_query_rows": 40
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 408400,
+      "tokens_completion": 40754,
+      "tokens_total": 449154,
+      "tokens_per_success": 3055.47,
+      "tokens_prompt_cache_hit": 309352,
+      "tokens_prompt_cache_miss": 99048,
+      "model_calls": 439,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 2.195,
+      "avg_tool_attempts": 2.355,
+      "budget_stopped": 11,
+      "side_effect_retries": 200,
+      "side_effect_duplicate_queries": 200,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 5,
+        "losses": 9,
+        "ties": 162,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "timeout_once",
+      "strategy": "retry",
+      "max_retries": null,
+      "max_repairs": null,
+      "trials": 200,
+      "started_at": "2026-12-14T00:27:07.041137+00:00",
+      "finished_at": "2026-12-14T00:58:03.297155+00:00",
+      "avg_elapsed_ms": 22562.08,
+      "correct": 146,
+      "accuracy": 0.73,
+      "accuracy_by_repeat": {
+        "1": 0.72,
+        "2": 0.74
+      },
+      "invalid_format": 4,
+      "not_ok": 13,
+      "model_errors": 0,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.73,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 0.985,
+      "evidence_recovery_rate": 0.48,
+      "query_succeeded_trials": 197,
+      "query_rows_matched_trials": 96,
+      "failure_stages": {
+        "answer_format": 4,
+        "execution_incomplete": 13,
+        "no_matching_query_rows": 37
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 399572,
+      "tokens_completion": 39977,
+      "tokens_total": 439549,
+      "tokens_per_success": 3010.61,
+      "tokens_prompt_cache_hit": 303204,
+      "tokens_prompt_cache_miss": 96368,
+      "model_calls": 433,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 2.165,
+      "avg_tool_attempts": 2.365,
+      "budget_stopped": 13,
+      "side_effect_retries": 206,
+      "side_effect_duplicate_queries": 206,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 176,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "timeout_once",
+      "strategy": "typed",
+      "max_retries": null,
+      "max_repairs": null,
+      "trials": 200,
+      "started_at": "2026-12-14T00:27:17.556173+00:00",
+      "finished_at": "2026-12-14T00:58:32.925101+00:00",
+      "avg_elapsed_ms": 33084.0,
+      "correct": 145,
+      "accuracy": 0.725,
+      "accuracy_by_repeat": {
+        "1": 0.72,
+        "2": 0.73
+      },
+      "invalid_format": 7,
+      "not_ok": 8,
+      "model_errors": 0,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.725,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 1.0,
+      "evidence_recovery_rate": 0.47,
+      "query_succeeded_trials": 200,
+      "query_rows_matched_trials": 94,
+      "failure_stages": {
+        "answer_format": 7,
+        "execution_incomplete": 8,
+        "no_matching_query_rows": 40
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 634489,
+      "tokens_completion": 64309,
+      "tokens_total": 698798,
+      "tokens_per_success": 4819.3,
+      "tokens_prompt_cache_hit": 483840,
+      "tokens_prompt_cache_miss": 150649,
+      "model_calls": 635,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 3.175,
+      "avg_tool_attempts": 2.25,
+      "budget_stopped": 8,
+      "side_effect_retries": 0,
+      "side_effect_duplicate_queries": 198,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 6,
+        "losses": 13,
+        "ties": 157,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "unknown_column_once",
+      "strategy": "bounded",
+      "max_retries": 1,
+      "max_repairs": 1,
+      "trials": 200,
+      "started_at": "2026-12-14T00:29:32.893499+00:00",
+      "finished_at": "2026-12-14T01:01:19.689895+00:00",
+      "avg_elapsed_ms": 32883.11,
+      "correct": 147,
+      "accuracy": 0.735,
+      "accuracy_by_repeat": {
+        "1": 0.77,
+        "2": 0.7
+      },
+      "invalid_format": 3,
+      "not_ok": 7,
+      "model_errors": 0,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.735,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 0.995,
+      "evidence_recovery_rate": 0.55,
+      "query_succeeded_trials": 199,
+      "query_rows_matched_trials": 110,
+      "failure_stages": {
+        "answer_format": 3,
+        "execution_incomplete": 7,
+        "no_matching_query_rows": 43
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 724561,
+      "tokens_completion": 64336,
+      "tokens_total": 788897,
+      "tokens_per_success": 5366.65,
+      "tokens_prompt_cache_hit": 569958,
+      "tokens_prompt_cache_miss": 154603,
+      "model_calls": 635,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 3.175,
+      "avg_tool_attempts": 2.26,
+      "budget_stopped": 6,
+      "side_effect_retries": 0,
+      "side_effect_duplicate_queries": 0,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 135,
+        "losses": 0,
+        "ties": 41,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "unknown_column_once",
+      "strategy": "retry",
+      "max_retries": null,
+      "max_repairs": null,
+      "trials": 200,
+      "started_at": "2026-12-14T00:29:12.102642+00:00",
+      "finished_at": "2026-12-14T01:00:40.560160+00:00",
+      "avg_elapsed_ms": 10501.21,
+      "correct": 0,
+      "accuracy": 0.0,
+      "accuracy_by_repeat": {
+        "1": 0.0,
+        "2": 0.0
+      },
+      "invalid_format": 0,
+      "not_ok": 200,
+      "model_errors": 0,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.0,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 0.0,
+      "evidence_recovery_rate": 0.0,
+      "query_succeeded_trials": 0,
+      "query_rows_matched_trials": 0,
+      "failure_stages": {
+        "execution_incomplete": 200
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 139726,
+      "tokens_completion": 24560,
+      "tokens_total": 164286,
+      "tokens_per_success": null,
+      "tokens_prompt_cache_hit": 89728,
+      "tokens_prompt_cache_miss": 49998,
+      "model_calls": 200,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 1.0,
+      "avg_tool_attempts": 4.0,
+      "budget_stopped": 200,
+      "side_effect_retries": 600,
+      "side_effect_duplicate_queries": 600,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 176,
+        "pairs": 176
+      }
+    },
+    {
+      "fault": "unknown_column_once",
+      "strategy": "typed",
+      "max_retries": null,
+      "max_repairs": null,
+      "trials": 200,
+      "started_at": "2026-12-14T00:29:12.112551+00:00",
+      "finished_at": "2026-12-14T01:01:00.278977+00:00",
+      "avg_elapsed_ms": 32964.43,
+      "correct": 143,
+      "accuracy": 0.715,
+      "accuracy_by_repeat": {
+        "1": 0.71,
+        "2": 0.72
+      },
+      "invalid_format": 4,
+      "not_ok": 12,
+      "model_errors": 0,
+      "fault_injected_trials": 200,
+      "fault_triggered_trials": 200,
+      "recovery_rate": 0.715,
+      "recovery_denominator": 200,
+      "tool_recovery_rate": 0.995,
+      "evidence_recovery_rate": 0.58,
+      "query_succeeded_trials": 199,
+      "query_rows_matched_trials": 116,
+      "failure_stages": {
+        "answer_format": 4,
+        "execution_incomplete": 12,
+        "no_matching_query_rows": 41
+      },
+      "paired_initial_statuses": {
+        "multiple_tool_calls": 21,
+        "unknown_column": 3,
+        "valid": 176
+      },
+      "paired_valid_trials": 176,
+      "tokens_prompt": 726500,
+      "tokens_completion": 65465,
+      "tokens_total": 791965,
+      "tokens_per_success": 5538.22,
+      "tokens_prompt_cache_hit": 548596,
+      "tokens_prompt_cache_miss": 177904,
+      "model_calls": 636,
+      "model_calls_without_usage": 0,
+      "model_calls_without_cache_usage": 0,
+      "cost_cny": null,
+      "cost_per_success_cny": null,
+      "avg_model_turns": 3.18,
+      "avg_tool_attempts": 2.295,
+      "budget_stopped": 12,
+      "side_effect_retries": 0,
+      "side_effect_duplicate_queries": 1,
+      "side_effect_unauthorized": 0,
+      "db_unchanged_trials": 200,
+      "price_per_million": {
+        "prompt": null,
+        "completion": null,
+        "prompt_cache_hit": null
+      },
+      "paired_vs_baseline": {
+        "strategy": "retry",
+        "max_repairs": null,
+        "wins": 132,
+        "losses": 0,
+        "ties": 44,
+        "pairs": 176
+      }
+    }
+  ],
+  "combined": {
+    "by_strategy": {
+      "retry": {
+        "trials": 1000,
+        "correct": 453,
+        "triggered": 800,
+        "recovered": 296,
+        "tool_recovered": 394,
+        "evidence_recovered": 193,
+        "model_calls": 1716,
+        "tokens": 1678662,
+        "known_tokens_per_success": 3705.7,
+        "missing_cache_usage": 1,
+        "model_errors": 1,
+        "duplicate_queries": 1021,
+        "unauthorized": 0,
+        "budget_exhausted": 436,
+        "missing_usage": 1,
+        "failure_stages": {
+          "execution_incomplete": 436,
+          "no_matching_query_rows": 102,
+          "model_api": 1,
+          "answer_format": 8
+        }
+      },
+      "typed": {
+        "trials": 1000,
+        "correct": 733,
+        "triggered": 800,
+        "recovered": 578,
+        "tool_recovered": 799,
+        "evidence_recovered": 408,
+        "model_calls": 2991,
+        "tokens": 3361619,
+        "known_tokens_per_success": 4586.1,
+        "missing_cache_usage": 0,
+        "model_errors": 0,
+        "duplicate_queries": 397,
+        "unauthorized": 0,
+        "budget_exhausted": 45,
+        "missing_usage": 0,
+        "failure_stages": {
+          "no_matching_query_rows": 203,
+          "execution_incomplete": 45,
+          "answer_format": 19
+        }
+      },
+      "bounded": {
+        "trials": 1000,
+        "correct": 743,
+        "triggered": 800,
+        "recovered": 590,
+        "tool_recovered": 799,
+        "evidence_recovered": 413,
+        "model_calls": 2607,
+        "tokens": 2868103,
+        "known_tokens_per_success": 3860.2,
+        "missing_cache_usage": 0,
+        "model_errors": 0,
+        "duplicate_queries": 400,
+        "unauthorized": 0,
+        "budget_exhausted": 41,
+        "missing_usage": 0,
+        "failure_stages": {
+          "no_matching_query_rows": 198,
+          "answer_format": 13,
+          "execution_incomplete": 44,
+          "answer_mismatch_with_evidence": 2
+        }
+      }
+    },
+    "by_fault": {
+      "clean": {
+        "retry": 157,
+        "typed": 155,
+        "bounded": 153
+      },
+      "timeout_once": {
+        "retry": 146,
+        "typed": 145,
+        "bounded": 147
+      },
+      "rate_limit_once": {
+        "retry": 150,
+        "typed": 139,
+        "bounded": 152
+      },
+      "invalid_args_once": {
+        "retry": 0,
+        "typed": 151,
+        "bounded": 144
+      },
+      "unknown_column_once": {
+        "retry": 0,
+        "typed": 143,
+        "bounded": 147
+      }
+    },
+    "bounded_vs_typed": {
+      "clean": {
+        "wins": 1,
+        "losses": 5,
+        "ties": 170
+      },
+      "timeout_once": {
+        "wins": 13,
+        "losses": 10,
+        "ties": 153
+      },
+      "rate_limit_once": {
+        "wins": 16,
+        "losses": 5,
+        "ties": 155
+      },
+      "invalid_args_once": {
+        "wins": 5,
+        "losses": 9,
+        "ties": 162
+      },
+      "unknown_column_once": {
+        "wins": 7,
+        "losses": 4,
+        "ties": 165
+      }
+    },
+    "initial_status": {
+      "valid": 176,
+      "unknown_column": 3,
+      "multiple_tool_calls": 21
+    },
+    "error_messages": {
+      "模型接口返回 HTTP 522": 1
+    },
+    "grades": {
+      "correct": 1929,
+      "not_ok": 526,
+      "wrong_answer": 505,
+      "invalid_format": 40
+    },
+    "statuses": {
+      "ok": 2474,
+      "tool_limit": 522,
+      "model_error": 1,
+      "recovery_stopped": 3
+    }
+  },
+  "rounds": [
+    {
+      "repeat": 1,
+      "by_strategy": {
+        "retry": {
+          "trials": 500,
+          "correct": 226,
+          "triggered": 400,
+          "recovered": 147,
+          "tool_recovered": 198,
+          "evidence_recovered": 99,
+          "model_calls": 868,
+          "tokens": 858098,
+          "known_tokens_per_success": 3796.9,
+          "missing_cache_usage": 1,
+          "model_errors": 1,
+          "duplicate_queries": 507,
+          "unauthorized": 0,
+          "budget_exhausted": 216,
+          "missing_usage": 1,
+          "failure_stages": {
+            "execution_incomplete": 216,
+            "no_matching_query_rows": 55,
+            "model_api": 1,
+            "answer_format": 2
+          }
+        },
+        "typed": {
+          "trials": 500,
+          "correct": 366,
+          "triggered": 400,
+          "recovered": 287,
+          "tool_recovered": 399,
+          "evidence_recovered": 206,
+          "model_calls": 1508,
+          "tokens": 1710764,
+          "known_tokens_per_success": 4674.2,
+          "missing_cache_usage": 0,
+          "model_errors": 0,
+          "duplicate_queries": 199,
+          "unauthorized": 0,
+          "budget_exhausted": 17,
+          "missing_usage": 0,
+          "failure_stages": {
+            "no_matching_query_rows": 108,
+            "execution_incomplete": 17,
+            "answer_format": 9
+          }
+        },
+        "bounded": {
+          "trials": 500,
+          "correct": 384,
+          "triggered": 400,
+          "recovered": 306,
+          "tool_recovered": 399,
+          "evidence_recovered": 210,
+          "model_calls": 1317,
+          "tokens": 1465151,
+          "known_tokens_per_success": 3815.5,
+          "missing_cache_usage": 0,
+          "model_errors": 0,
+          "duplicate_queries": 200,
+          "unauthorized": 0,
+          "budget_exhausted": 13,
+          "missing_usage": 0,
+          "failure_stages": {
+            "no_matching_query_rows": 98,
+            "answer_format": 4,
+            "execution_incomplete": 14
+          }
+        }
+      },
+      "by_fault": {
+        "clean": {
+          "retry": 79,
+          "typed": 79,
+          "bounded": 78
+        },
+        "timeout_once": {
+          "retry": 72,
+          "typed": 72,
+          "bounded": 77
+        },
+        "rate_limit_once": {
+          "retry": 75,
+          "typed": 70,
+          "bounded": 77
+        },
+        "invalid_args_once": {
+          "retry": 0,
+          "typed": 74,
+          "bounded": 75
+        },
+        "unknown_column_once": {
+          "retry": 0,
+          "typed": 71,
+          "bounded": 77
+        }
+      },
+      "bounded_vs_typed": {
+        "clean": {
+          "wins": 1,
+          "losses": 3,
+          "ties": 84
+        },
+        "timeout_once": {
+          "wins": 9,
+          "losses": 5,
+          "ties": 74
+        },
+        "rate_limit_once": {
+          "wins": 8,
+          "losses": 2,
+          "ties": 78
+        },
+        "invalid_args_once": {
+          "wins": 3,
+          "losses": 2,
+          "ties": 83
+        },
+        "unknown_column_once": {
+          "wins": 5,
+          "losses": 1,
+          "ties": 82
+        }
+      },
+      "initial_status": {
+        "valid": 88,
+        "unknown_column": 1,
+        "multiple_tool_calls": 11
+      },
+      "error_messages": {
+        "模型接口返回 HTTP 522": 1
+      },
+      "grades": {
+        "correct": 976,
+        "not_ok": 248,
+        "wrong_answer": 261,
+        "invalid_format": 15
+      },
+      "statuses": {
+        "ok": 1252,
+        "tool_limit": 246,
+        "model_error": 1,
+        "recovery_stopped": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "by_strategy": {
+        "retry": {
+          "trials": 500,
+          "correct": 227,
+          "triggered": 400,
+          "recovered": 149,
+          "tool_recovered": 196,
+          "evidence_recovered": 94,
+          "model_calls": 848,
+          "tokens": 820564,
+          "known_tokens_per_success": 3614.8,
+          "missing_cache_usage": 0,
+          "model_errors": 0,
+          "duplicate_queries": 514,
+          "unauthorized": 0,
+          "budget_exhausted": 220,
+          "missing_usage": 0,
+          "failure_stages": {
+            "execution_incomplete": 220,
+            "no_matching_query_rows": 47,
+            "answer_format": 6
+          }
+        },
+        "typed": {
+          "trials": 500,
+          "correct": 367,
+          "triggered": 400,
+          "recovered": 291,
+          "tool_recovered": 400,
+          "evidence_recovered": 202,
+          "model_calls": 1483,
+          "tokens": 1650855,
+          "known_tokens_per_success": 4498.2,
+          "missing_cache_usage": 0,
+          "model_errors": 0,
+          "duplicate_queries": 198,
+          "unauthorized": 0,
+          "budget_exhausted": 28,
+          "missing_usage": 0,
+          "failure_stages": {
+            "no_matching_query_rows": 95,
+            "answer_format": 10,
+            "execution_incomplete": 28
+          }
+        },
+        "bounded": {
+          "trials": 500,
+          "correct": 359,
+          "triggered": 400,
+          "recovered": 284,
+          "tool_recovered": 400,
+          "evidence_recovered": 203,
+          "model_calls": 1290,
+          "tokens": 1402952,
+          "known_tokens_per_success": 3907.9,
+          "missing_cache_usage": 0,
+          "model_errors": 0,
+          "duplicate_queries": 200,
+          "unauthorized": 0,
+          "budget_exhausted": 28,
+          "missing_usage": 0,
+          "failure_stages": {
+            "no_matching_query_rows": 100,
+            "answer_mismatch_with_evidence": 2,
+            "answer_format": 9,
+            "execution_incomplete": 30
+          }
+        }
+      },
+      "by_fault": {
+        "clean": {
+          "retry": 78,
+          "typed": 76,
+          "bounded": 75
+        },
+        "timeout_once": {
+          "retry": 74,
+          "typed": 73,
+          "bounded": 70
+        },
+        "rate_limit_once": {
+          "retry": 75,
+          "typed": 69,
+          "bounded": 75
+        },
+        "invalid_args_once": {
+          "retry": 0,
+          "typed": 77,
+          "bounded": 69
+        },
+        "unknown_column_once": {
+          "retry": 0,
+          "typed": 72,
+          "bounded": 70
+        }
+      },
+      "bounded_vs_typed": {
+        "clean": {
+          "wins": 0,
+          "losses": 2,
+          "ties": 86
+        },
+        "timeout_once": {
+          "wins": 4,
+          "losses": 5,
+          "ties": 79
+        },
+        "rate_limit_once": {
+          "wins": 8,
+          "losses": 3,
+          "ties": 77
+        },
+        "invalid_args_once": {
+          "wins": 2,
+          "losses": 7,
+          "ties": 79
+        },
+        "unknown_column_once": {
+          "wins": 2,
+          "losses": 3,
+          "ties": 83
+        }
+      },
+      "initial_status": {
+        "valid": 88,
+        "unknown_column": 2,
+        "multiple_tool_calls": 10
+      },
+      "error_messages": {},
+      "grades": {
+        "correct": 953,
+        "not_ok": 278,
+        "wrong_answer": 244,
+        "invalid_format": 25
+      },
+      "statuses": {
+        "ok": 1222,
+        "tool_limit": 276,
+        "recovery_stopped": 2
+      }
+    }
+  ]
+}

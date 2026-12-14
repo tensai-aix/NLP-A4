@@ -1,67 +1,287 @@
-# NLP A4
+# NLP A4 · 企业 SQL Agent 的故障恢复
 
-企业 SQL Agent。使用 Python 3.10+，通过只读 SQL 查询 SQLite 数据库。
+当 SQL 工具调用失败时，Agent 应该原样重试，还是请模型修正查询？本项目用一个只读 SQLite 工具和手写的 Python 调用循环，在相同的模型与工具调用上限下比较三种恢复策略。
 
-## 启动
+**主要发现**　两轮真实 DeepSeek 实验中，`bounded` 对超时和限流在本地重试，对参数和字段错误请求模型修正。它在 800 次故障中恢复了 **590 次**，比 `typed` 多 12 次，五种条件合计少用 **14.7%** 的 token。两者各有一轮正确率领先。`retry` 在 400 次参数和字段错误中一次也没能恢复。
 
-在项目根目录打开 PowerShell：
+[快速开始](#quick-start) · [系统架构](#architecture) · [故障注入与恢复](#recovery) · [实验设计](#experiments) · [评测结果](#results) · [复现与回放](#reproduction)
+
+<a id="quick-start"></a>
+
+## 快速开始
+
+使用 Python 3.10+，运行 Agent 和离线评测只需标准库。仓库已包含 [SQLite 数据库](data/enterprise.db) 和 [100 道评测题](tests/sql_questions.json)。在项目根目录打开 PowerShell，先观察一次超时恢复。
 
 ```powershell
-.\NLP_A4.ps1 --demo --trace
-.\NLP_A4.ps1
-.\NLP_A4.ps1 --question "各部门分别有多少名员工？"
+.\NLP_A4.ps1 --demo --fault timeout_once --strategy bounded --trace
 ```
 
-三条命令分别运行离线演示、进入交互模式和执行单次问答。交互模式下，在 `NLP_A4>` 输入问题并回车，按 Ctrl+C 退出。真实问答默认使用 DeepSeek，新环境可参照 [.env.example](.env.example) 配置。
+预期答案为“公司共有 20 名员工”。在 `steps` 中，第一次工具尝试返回 `timeout`，动作是 `retry_same`，第二次成功并记录 `accept`。整个过程使用 **2 轮离线模型调用、2 次工具尝试**，无需 API 密钥。
 
-## 重要参数
+真实问答默认调用 DeepSeek。参照 [.env.example](.env.example) 在本地 `.env` 设置 `DEEPSEEK_API_KEY`，运行 `.\NLP_A4.ps1` 进入交互模式，按 Ctrl+C 退出。每条新问题独立计数。其他平台可用 `python -X utf8 -m NLP_A4.agent` 启动。
 
-| 参数 | 用途 |
+<a id="architecture"></a>
+
+## 系统架构
+
+用户输入自然语言问题后，Agent 把问题、表结构和工具定义发给 DeepSeek。模型通过 `tool_calls` 提出 SQL，本地执行器负责校验和查询。Agent 将工具反馈按调用 ID 交回模型，直到取得有效回答或达到停止条件。
+
+```mermaid
+flowchart TD
+    U["用户问题或评测题"] --> A["Agent 初始化本题的消息、预算和故障状态"]
+    A --> M["调用模型"]
+    M -- "提出工具调用" --> T["解析工具名和 JSON 参数"]
+    T -- "新调用解析成功" --> I["注入点一：替换参数或改写字段"]
+    I --> V["校验参数和 SQL 只读规则"]
+    T -- "重试时复用实际入参" --> V
+    V -- "通过" --> H["注入点二：模拟超时或限流"]
+    H -- "正常" --> DB["查询 SQLite"]
+    DB -- "回填查询结果" --> M
+    T -- "解析失败" --> P{"恢复策略与剩余额度"}
+    V -- "校验失败" --> P
+    H -- "注入异常" --> P
+    DB -- "数据库报错" --> P
+    P -- "重放失败调用" --> T
+    P -- "回填错误，请求修正" --> M
+    P -- "停止" --> END["返回状态并记录轨迹"]
+    M -- "查询成功后给出答案" --> END
+    M -- "接口失败或预算耗尽" --> END
+    END -. "批量评测" .-> G["比对标准答案并汇总指标"]
+```
+
+图中展示单个工具调用。模型一轮可以提出多个调用，每次尝试都占用工具预算。模型在查询成功前直接回答时，Agent 会提醒它先查询。查询结果被截断时，工具会标记 `truncated`。
+
+| 模块 | 关键职责 |
 | --- | --- |
-| `--demo` | 运行固定的离线演示。 |
-| `--question "问题"` | 回答一个问题后退出。与 `--demo` 二选一，两者都省略时进入交互模式。 |
-| `--db "路径"` | 指定 SQLite 文件，默认查找项目自带的 `data/enterprise.db`。 |
-| `--max-turns N` | 限制每个问题的模型调用轮次，默认 5。 |
-| `--max-tool-calls N` | 限制每个问题的工具尝试次数，默认 4。自动重试和参数校验失败均计入。 |
-| `--strategy` | 选择 `retry`、`typed` 或 `bounded`，默认 `typed`。 |
-| `--trace` | 以 JSON 输出答案、工具反馈和运行统计。 |
-| `--fault` | 选择 `clean`、`timeout_once`、`rate_limit_once`、`invalid_args_once` 或 `timeout_always`。 |
-| `--fault-target-call N` | 设置从 1 开始的触发位置，默认 1。 |
-| `--help` | 查看命令帮助。 |
+| [启动入口](NLP_A4/agent/__main__.py) · [主循环](NLP_A4/agent/loop.py) | 组装模型和工具。`MinimalAgent._run()` 维护消息、执行恢复动作、检查预算并返回答案。 |
+| [模型接口](NLP_A4/agent/model.py) · [系统提示](NLP_A4/agent/prompts.py) | 发送聊天请求，解析工具调用和用量。提示中包含表关系、并列排名、空值和精度规则。 |
+| [工具适配](NLP_A4/agent/tools.py) · [SQL 执行器](sql_query_executor.py) | `execute_call()` 解析参数，`SQLQueryExecutor.execute()` 校验并执行单条只读查询。默认最多返回 100 行，查询超时阈值为 5 秒。 |
+| [故障控制](NLP_A4/agent/faults.py) · [恢复决策](NLP_A4/agent/recovery.py) | `FaultController` 控制触发位置。`RecoveryPolicy.decide()` 根据错误类型、可重试标记和剩余额度选择动作。 |
+| [评测入口](evaluation/run.py) · [判分器](evaluation/grader.py) | 每次试验创建独立的 Agent 和执行器，检查查询证据、最终答案及数据库前后哈希。 |
+| [首轮配对](evaluation/paired.py) · [断点](evaluation/checkpoint.py) · [日志](NLP_A4/agent/journal.py) | 共享首轮响应，保存已完成的题目轮次，写入逐次轨迹。 |
 
-## 故障注入
+<a id="recovery"></a>
 
-```powershell
-.\NLP_A4.ps1 --demo --trace --fault timeout_once --strategy bounded
-.\NLP_A4.ps1 --demo --trace --fault invalid_args_once --strategy typed
-.\NLP_A4.ps1 --demo --trace --fault timeout_always --strategy retry --max-tool-calls 3
-```
+## 故障注入与恢复
 
-每次 `MinimalAgent.run()` 创建独立的控制器。评测代码可以向 `MinimalAgent(..., fault_plan=FaultPlan("timeout_once", 1))` 传入固定计划。
-超时和限流按通过参数与只读校验的调用计数；`timeout_always` 从目标位置开始持续触发。非法参数按成功解析 JSON 的 SQL 工具调用计数，将目标调用的参数替换为 `{"sql": 123}`，由执行器分类。
-离线演示指定 `--fault` 后从有效 SQL 开始。要比较无故障对照，可显式传 `--fault clean`。
+### 故障分类与注入位置
 
-## 恢复思路
+实验在 SQL 工具层注入故障。`clean` 是无故障对照。每道题从 1 开始计数，`--fault-target-call N` 指定第 N 次符合该注入点条件的工具调用。参数或字段故障按解析成功的新调用计数，超时和限流按通过校验的尝试计数。
 
-| 策略 | 超时和限流 | 参数或 SQL 错误 |
+| 故障名 | 何时注入 | 何时发现 |
 | --- | --- | --- |
-| `retry` 原样重试 | 不请求模型，重放失败入参，直到成功或耗尽工具预算。 | 仍重放实际失败的参数。例如注入的 `{"sql": 123}` 会一直失败。 |
-| `typed` 类型化反馈 | 将错误类型和可重试标记交给模型，由模型决定下一步。 | 将字段、期望类型等反馈交给模型，由模型生成新工具调用。 |
-| `bounded` 有界修复 | 若执行器标记可重试，每个问题最多自动原样重试一次。 | 对可修正错误，每个问题最多给模型一次修正机会。 |
+| `invalid_args_once` | JSON 解析成功后，替换整份工具入参 | 执行器检查必填字段或类型时返回 `invalid_args` |
+| `unknown_column_once` | JSON 解析成功后，将候选只读查询包成子查询，在外层引用指定字段 | 通过参数和只读校验后，SQLite 解析字段时报告 `unknown_column` |
+| `timeout_once` | 参数和只读校验通过后，执行前抛出一次超时异常 | 执行器捕获异常并返回 `timeout` |
+| `rate_limit_once` | 在同一执行前钩子抛出一次限流异常 | 执行器捕获异常并返回 `rate_limit` |
+| `timeout_always` | 从目标位置起，每次通过校验的查询都模拟超时 | 每次返回 `timeout`，用于检查持续故障下的停止条件 |
 
-`recovery.py` 决定动作，`loop.py` 执行动作和扣减预算，`tools.py` 区分模型建议的参数与实际执行参数。原样重试跳过参数注入，执行器内部的超时和限流钩子仍生效。三种策略都保留只读校验，触发只读限制就停止。出现新错误后，先前的成功查询不能作为最终回答的依据。
+[参数配置](fault_configs/invalid_args.json) 用 `{"args": {}}` 模拟缺少 `sql`，可改成 `{"args": {"sql": 123}}` 模拟类型错误。[字段配置](fault_configs/unknown_column.json) 用 `{"column": "salery"}` 指定字段。若该列恰好存在，查询可能成功。评测会分别记录注入动作和实际报错。
 
-`--trace` 中的 `faults` 记录故障是否触发及实际触发位置。每次工具尝试在 `steps` 中记录来源、实际参数、错误类型、恢复动作和剩余工具预算。`tool_attempts` 包含参数解析等阶段的失败，`stats.total_calls` 只统计进入 SQL 执行器的尝试。
+### 三种策略如何决策
 
-## 架构
+| 策略 | 超时或限流 | 非法参数或未知字段 |
+| --- | --- | --- |
+| `retry` 原样重试 | 在本地重放，直到成功或用完工具预算 | 继续重放失败参数，错误可能重复出现 |
+| `typed` 类型化反馈 | 将错误类型和可重试标记交给模型决定下一步 | 把错误详情、期望类型或可用字段交给模型修正 |
+| `bounded` 有界修复 | 程序自动重试，每题默认最多 1 次 | 请求模型修正，每题默认最多 1 次 |
 
-用户输入问题后，Agent 调用模型生成 SQL。执行器查询 SQLite，再把查询结果或错误交回模型。模型可以继续调用工具，也可以给出最终答案。
+**原样重试会复用实际失败的入参。** 例如模型提交了正确 SQL，故障控制器将入参替换为 `{}`，重试仍会提交 `{}`。它会跳过参数改写，随后仍经过执行器校验和超时、限流钩子。三种策略遇到写入、多语句或禁止关键字都会停止。
 
-| 文件 | 职责 |
+<details>
+<summary>从提问到回答，各阶段还可能发生哪些问题？</summary>
+
+| 阶段 | 典型问题 | 系统处理 |
+| --- | --- | --- |
+| 提问 | 空输入 | 交互模式跳过空行 |
+| 解析问题 | 启动参数非法，或业务口径含糊 | 程序拒绝非法预算，模型根据问题理解业务含义 |
+| 询问模型 | HTTP 429、连接超时、响应格式异常 | 记录 `model_error` 并结束本题，单独统计模型接口故障 |
+| 调用工具 | 工具名错误、JSON 残缺、SQL 语法错误或数据库锁 | 工具适配层或执行器返回错误码，恢复策略决定下一步 |
+| 解析结果并回答 | 查询结果正确但转述错误，或最终 JSON 格式异常 | 评测器对照标准行判分，普通问答没有标准答案可供核验 |
+
+</details>
+
+<a id="experiments"></a>
+
+## 实验设计
+
+[合成数据库](data/schema.sql) 包含 5 个部门、20 名员工，以及 2024Q3 和 2024Q4 共 40 条业绩记录。题库包含 14 道基础题、34 道进阶题和 52 道困难题，覆盖联表、聚合、窗口排名、季度对比、占比和空值处理。
+
+每轮包含 **100 道题 × 5 种条件 × 3 种策略 = 1,500 次试验**。每种策略每轮各有 100 次无故障对照和 400 次计划注入故障的试验。故障在第 1 次符合条件的调用触发。三组使用相同的题库、模型、提示和数据库，每题最多 5 轮模型调用、4 次工具尝试。
+
+| 实验 | 控制方式 | 验证目标 |
+| --- | --- | --- |
+| 真实 DeepSeek 配对实验 | 同题同轮的 15 组共用一次首轮响应，故障注入和后续模型请求独立。第二轮重新生成首轮响应。 | 在相同首轮 SQL 下比较恢复策略，观察两轮波动 |
+| 历史 DeepSeek 独立对照 | 各次试验独立请求模型，模型只看到题面、规则、工具和反馈 | 衡量从生成 SQL 到最终答对的完整表现 |
+| 离线首轮配对 | 脚本替身按参考 SQL 请求本地 SQLite，同题同轮各组重放相同首轮响应 | 验证注入、策略分支、判分和共享请求计数 |
+| 修正上限与持续超时 | 固定总预算，比较 `bounded` 的 0、1、2 次修正上限，并测试连续超时 | 检查两类额度能否独立扣减，以及何时停止 |
+
+### 评测指标
+
+| 指标 | 计算方法 |
 | --- | --- |
-| `NLP_A4.ps1`、`NLP_A4/agent/__main__.py` | 启动、读取参数、处理交互和输出结果。 |
-| `NLP_A4/agent/loop.py` | 管理模型调用、工具反馈和轮次上限。 |
-| `NLP_A4/agent/faults.py`、`recovery.py` | 生成可重复故障，决定重试、修正或停止。 |
-| `NLP_A4/agent/model.py`、`prompts.py` | 对接模型，提供查询规则和表结构。 |
-| `NLP_A4/agent/tools.py`、`sql_query_executor.py` | 解析工具参数，校验并执行只读 SQL。 |
-| `data/` | SQLite 数据库、表定义和建库脚本。 |
+| 整体正确率 | 最终答对数 ÷ 全部试验数。要求 Agent 正常结束，JSON 的 `rows` 按行列顺序匹配标准结果，数值绝对误差最多 `1e-6`。 |
+| 故障恢复率 | 注入报错后重新查询成功且最终答对的次数 ÷ 实际触发故障的试验数。未触发的试验排除在分母外。 |
+| 每个成功任务的用量 | 组内输入和输出 token 总数 ÷ 答对数，包含失败试验消耗。批次实际用量只计一次共享首轮，各策略的对比用量分别计入这次请求。 |
+| 副作用 | 统计同题重复 SQL、越权尝试及数据库文件哈希变化。重复 SQL 按归一化后的文本计数，包含因超时而重试的同一条查询。 |
+
+当前判分器还会区分**工具执行成功、单次查询返回与标准答案一致的完整结果、最终答对**。例如模型先查出 5，再回答 6，评测会记录“已有正确查询结果但答错”。多次查询合并得出的正确答案，可能没有单条查询返回全部标准行。
+
+<a id="results"></a>
+
+## 评测结果
+
+### 真实 DeepSeek 配对实验
+
+2026 年 12 月 14 日使用 `deepseek-flash` 完成两轮，共 **3,000 次试验**。每轮每种策略 500 次，其中 400 次计划注入故障。两轮使用同一套题，分别请求首轮响应，未指定随机种子。[逐次回放](results/live_paired_20261214.jsonl.gz) · [分轮指标与配置](results/live_paired_20261214.summary.json)
+
+| 策略 | 第 1 轮答对 | 第 2 轮答对 | 整体正确率 | 第 1 轮恢复 | 第 2 轮恢复 | 总恢复率 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retry` | 226/500 | 227/500 | 453/1,000（45.3%） | 147/400 | 149/400 | 296/800（37.00%） |
+| `typed` | 366/500 | 367/500 | 733/1,000（73.3%） | 287/400 | 291/400 | 578/800（72.25%） |
+| `bounded` | 384/500 | 359/500 | 743/1,000（74.3%） | 306/400 | 284/400 | 590/800（73.75%） |
+
+第 1 轮 `bounded` 比 `typed` 多答对 18 次，第 2 轮 `typed` 多答对 8 次。两轮合计，`bounded` 的正确率高 **1.0 个百分点**，故障恢复率高 **1.5 个百分点**。两轮重复使用同一套题，且后续模型响应仍有波动，无法据此认定某个策略在所有场景都更好。
+
+#### 分故障结果
+
+每格为两轮合计的答对数，每种策略在每个条件下各有 200 次试验。四种注入均按计划触发，故障行的答对数也等于恢复数。
+
+| 条件 | `retry` | `typed` | `bounded` |
+| --- | ---: | ---: | ---: |
+| 无故障 | **157** | 155 | 153 |
+| 一次性超时 | 146 | 145 | **147** |
+| 一次性限流 | 150 | 139 | **152** |
+| 非法参数 | 0 | **151** | 144 |
+| 未知字段 | 0 | 143 | **147** |
+
+`bounded` 的优势在限流组最明显，比 `typed` 多答对 13 次。非法参数组则是 `typed` 多答对 7 次。`retry` 能应对一次性超时和限流，但重放缺少 `sql` 的参数或含错误字段的查询，无法消除错误。
+
+**同一首轮 SQL 下的比较**　200 次首轮响应中，176 次恰好给出一条可执行查询，21 次提出多个工具调用，3 次查询本身就有字段错误。只对首轮恰有一条可执行查询的 176 次响应比较四种注入条件，共 704 对。其中 41 对仅 `bounded` 答对，28 对仅 `typed` 答对，其余 635 对两者都答对或都答错。上方总表保留全部试验。
+
+#### 模型用量与副作用
+
+| 策略 | 模型调用 | 已报告 token | 每答对一题的已报告 token | 重复 SQL | 预算耗尽 | 模型接口错误 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retry` | 1,716 | 1,678,662 | 3,705.7 | 1,021 | 436 | 1 |
+| `typed` | 2,991 | 3,361,619 | 4,586.1 | 397 | 45 | 0 |
+| `bounded` | 2,607 | 2,868,103 | 3,860.2 | 400 | 41 | 0 |
+
+按上表口径，`bounded` 比 `typed` 少调用模型 **384 次**，每答对一题少用 **15.8%** 的 token。表中每组都计入共享首轮，不能把三行相加当作实际用量。
+
+共享首轮只计一次后，正式实验共发出 **4,514 次请求**，接口已报告 **5,608,380 个 token**，其中输入 5,228,507，输出 379,873。第 1 轮 Q50 的 `retry` 限流组遇到一次 HTTP 522，计为失败，该请求未返回用量。正式实验统计不含另一次连通性检查的 720 个 token。
+
+### 案例分析
+
+- **Q01 · 注入超时。** 第 1 轮问“公司一共有几个部门？”。`bounded` 在本地重试，用 2 轮模型调用、1,541 个 token 答对。`typed` 把超时交回模型，模型重新提交相同的 SQL，用 3 轮、2,541 个 token 也答对了。
+- **Q52 · 自然发生的字段错误。** 在无注入组，模型两轮都引用了超出作用域的表别名。`retry` 两次都耗尽了工具预算。`typed` 和 `bounded` 两轮都让查询恢复执行，第 1 轮均答对，第 2 轮却多返回了一列部门编号。题目只要求部门、员工、销售额和名次，因此两组第 2 轮均判错。该题计入整体正确率，因首轮查询无法执行而排除在配对胜负统计之外。
+- **Q25 · 查对后改错了顺序。** 第 2 轮注入非法参数后，`bounded` 修正了查询。数据库按部门编号升序返回市场部、财务部，模型却回答财务部、市场部。该次计入“后续查询成功”和“出现完整匹配结果”，最终答案因行序错误未通过，故障恢复也未计分。
+
+<details>
+<summary>故障恢复分解与失败分类</summary>
+
+| 策略 | 实际触发 | 后续查询成功 | 出现完整匹配结果 | 查询成功且最终答对 |
+| --- | ---: | ---: | ---: | ---: |
+| `retry` | 800 | 394 | 193 | 296 |
+| `typed` | 800 | 799 | 408 | 578 |
+| `bounded` | 800 | 799 | 413 | 590 |
+
+后两列分别检查查询证据和最终答案。模型可以从查询结果中选出所需列或合并多次查询，因此两列没有包含关系。
+
+3,000 次试验共答对 1,929 次。其余 1,071 次中，505 次答案内容或行列顺序错误，40 次格式错误，522 次耗尽工具预算，3 次由恢复策略提前停止，1 次模型接口失败。三组均未记录越权尝试，全部试验的数据库前后哈希一致。
+
+</details>
+
+<details>
+<summary>历史独立对照与离线验证</summary>
+
+2026 年 12 月 12 日的独立对照使用早期系统提示。各组独立请求首轮 SQL，共 1,500 次试验。[历史回放](results/live_20261212.jsonl.gz)
+
+以下每个条件每种策略各 100 次试验，表中数字为答对数。
+
+| 条件 | `retry` | `typed` | `bounded` |
+| --- | ---: | ---: | ---: |
+| 无故障 | 76 | 82 | **83** |
+| 一次性超时 | **79** | 67 | 78 |
+| 一次性限流 | 75 | 74 | **77** |
+| 非法参数 | 0 | **74** | 72 |
+| 未知字段 | 0 | **72** | **72** |
+| **整体正确率** | 230/500（46.0%） | 369/500（73.8%） | **382/500（76.4%）** |
+| **故障恢复率** | 154/400（38.50%） | 287/400（71.75%） | **299/400（74.75%）** |
+
+| 策略 | 模型调用 | 总 token | 每答对一题的 token | 重复 SQL | 预算耗尽次数 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `retry` | 834 | 634,457 | 2,758.5 | 507 | 210 |
+| `typed` | 1,450 | 1,320,353 | 3,578.2 | 200 | 13 |
+| `bounded` | 1,266 | 1,121,057 | 2,934.7 | 201 | 9 |
+
+独立对照共答对 981 次。其余 519 次中，281 次答案内容有误，3 次格式有误，232 次耗尽工具预算，3 次由恢复策略提前停止。
+
+两批实验同时改变了系统提示和首轮请求方式，直接相减无法单独衡量提示改进的效果。
+
+- 真实接口预试验中，Q01 答对 11/12，合成题答对 13/15。这两批独立于正式实验。
+- 离线配对按文末命令复跑两轮，共 3,000 次。无故障、超时、限流三组中，各策略均答对 200/200。非法参数和未知字段两组中，`retry` 均为 0/200，`typed` 和 `bounded` 均为 200/200。脚本替身使用参考 SQL，数据用于验证评测流程。
+- 需要连续修正两次的离线用例只有在上限为 2 时成功。持续超时用例中，默认 `bounded` 在第二次超时后停止。
+
+</details>
+
+<a id="reproduction"></a>
+
+## 复现与回放
+
+本次配对实验使用 Windows、Python 3.11.0、SQLite 3.38.4，模型为 `deepseek-flash`，沿用接口默认采样设置。离线测试也在 Python 3.12.4、SQLite 3.45.3 上通过。运行 `python -X utf8 -m pytest -q` 需要安装 `pytest`。默认跳过真实接口测试。数据库与执行器可分别用 `python data/init_database.py --verify` 和 `python sql_query_executor.py --self-test` 校验。
+
+### 从归档复算
+
+[配对回放](results/live_paired_20261214.jsonl.gz) 只包含批次 `live_paired_20261214_5fc90b5d` 的评测记录。解压后每行是一条 JSON，可按 `repeat`、`question_id`、`fault.kind` 和 `strategy` 定位。下方代码复算各策略的逻辑用量。批次实际请求用量见 [汇总](results/live_paired_20261214.summary.json) 的 `experiment.provider_usage`。
+
+<details>
+<summary>在 PowerShell 中直接从归档复算正确率、恢复率和 token 用量，无需调用模型</summary>
+
+```powershell
+@'
+import gzip, json
+with gzip.open("results/live_paired_20261214.jsonl.gz", "rt", encoding="utf-8") as f:
+    trials = [json.loads(line) for line in f]
+for strategy in ("retry", "typed", "bounded"):
+    group = [r for r in trials if r["strategy"] == strategy]
+    faults = [r for r in group if r["fault"].get("triggered")]
+    correct = sum(r["grade"]["correct"] for r in group)
+    recovered = sum(r["fault"]["recovered"] for r in faults)
+    tokens = sum(r["usage"]["prompt_tokens"] + r["usage"]["completion_tokens"] for r in group)
+    print(strategy, f"correct={correct}/{len(group)}", f"recovered={recovered}/{len(faults)}",
+          f"tokens={tokens:,}", f"tokens/success={tokens/correct:,.1f}")
+'@ | python -X utf8 -
+```
+
+</details>
+
+### 用当前代码重跑
+
+以下命令用脚本替身跑两轮配对实验，包含五种条件、两份故障配置和三种策略。将 `--mode scripted` 改为 `--mode live` 即可用 DeepSeek 运行同样的实验，会消耗 API 额度。真实模型每轮都可能生成不同的 SQL，历史数字可从归档复算。
+
+```powershell
+python -X utf8 -m evaluation.run --mode scripted --paired-first-call --repeat 2 --workers 24 `
+  --faults clean,timeout_once,rate_limit_once,invalid_args_once,unknown_column_once `
+  --fault-config invalid_args_once=fault_configs/invalid_args.json `
+  --fault-config unknown_column_once=fault_configs/unknown_column.json `
+  --runs-dir "$env:TEMP\NLP_A4-reproduction"
+```
+
+这条命令在默认的四种条件上加入未知字段，结果写入系统临时目录下的 `NLP_A4-reproduction`。每个输出目录的 `eval.jsonl` 持续追加，`summary.json` 和 `summary.csv` 只保存最近一个批次的汇总。默认目录为 `runs/`。普通问答记为 `qa`，评测试验记为 `evaluation`。
+
+<details>
+<summary>重要参数、首轮配对与断点续跑</summary>
+
+| 用途 | 参数与默认行为 |
+| --- | --- |
+| 单次问答 | `--question "问题"` 回答一次后退出，`--demo` 使用离线模型。单独使用 `--demo` 时会先故意查询错误表名，指定 `--fault clean` 可从正确查询开始。 |
+| 工具与轨迹 | `--db` 指定 SQLite 文件。`--trace` 打印完整反馈，`--log-file` 指定普通问答日志。 |
+| 选择策略和故障 | 普通问答用 `--strategy`（默认 `typed`）、`--fault`、`--fault-config 路径`。批量评测用 `--strategies`、`--faults` 和可重复指定的 `--fault-config 故障名=路径`。 |
+| 调用预算 | `--max-turns 5`、`--max-tool-calls 4` 限制每题模型轮次和工具尝试数。`bounded` 的 `--max-retries 1` 和 `--max-repairs 1` 分别限制本地重试和模型修正，设为 0 可关闭对应动作。 |
+| 选题和重复 | `--bank` 指定题库，`--question-ids`、`--difficulty`、`--limit` 筛选题目。`--repeat` 重复运行，`--repair-limits 0,1,2` 扫描有界修正上限。 |
+| 首轮配对 | `--paired-first-call` 让同题同轮各组共享首轮响应。首轮恰有一条可执行查询时才计配对胜负。优先以 `retry` 为基线。各组用量含首轮，批次 `experiment.provider_usage` 只计一次共享请求。 |
+| 并行与续跑 | `--workers` 设置并发数，默认 1。中断后沿用原配置和 `--runs-dir`，将 `--tag` 替换为 `--resume 批次编号`。程序校验代码、题库、数据库和参数指纹，复用已保存的题目轮次。 |
+| 费用估算 | `--price-in` 和 `--price-out` 按元每百万 token 设置。另设 `--price-in-cache-hit` 时，`--price-in` 表示缓存未命中价。缺少单价或相应用量时费用留空。 |
+
+</details>

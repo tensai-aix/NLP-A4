@@ -28,7 +28,7 @@ class SQLQuestionTests(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("A4_RUN_LIVE_TESTS") == "1", "DeepSeek live tests are opt-in")
     def test_live_agent_answers(self):
-        """用 DeepSeek 回答十道题，并将其 JSON 答案与标准结果比对。"""
+        """用 DeepSeek 回答题库问题，并将 JSON 答案与标准结果比对。"""
         agent = MinimalAgent(ChatModel(), SQLQueryExecutor(DB))
         for case in CASES:
             with self.subTest(question=case["id"]):

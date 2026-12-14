@@ -14,9 +14,6 @@ from __future__ import annotations
 
 import json
 
-from sql_query_executor import openai_tool_schema
-
-
 class ScriptedModel:
     """按题目固定脚本行动的替身，接口与 ChatModel / DemoModel 一致。"""
 

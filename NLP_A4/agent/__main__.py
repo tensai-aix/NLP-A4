@@ -5,10 +5,12 @@ import json
 import shutil
 import sys
 from dataclasses import asdict
+from pathlib import Path
 
 from sql_query_executor import SQLQueryExecutor, resolve_db
 
 from .faults import FAULT_KINDS, FaultPlan
+from .journal import DEFAULT_LOG_PATH
 from .loop import MinimalAgent
 from .model import ChatModel, DEMO_QUESTION, DemoModel
 from .recovery import RECOVERY_STRATEGIES
@@ -31,7 +33,7 @@ def run_interactive(agent, trace):
         if not question:
             continue
         try:
-            print_result(agent.run(question), trace)
+            print_result(agent.run(question, log_mode="interactive"), trace)
         except (ValueError, OSError, RuntimeError) as exc:
             print(f"查询失败：{exc}", file=sys.stderr)
 
@@ -45,27 +47,43 @@ def main():
     parser.add_argument("--db", help="SQLite 数据库路径")
     parser.add_argument("--max-turns", type=int, default=5)
     parser.add_argument("--max-tool-calls", type=int, default=4, help="每个问题的工具尝试上限")
+    parser.add_argument("--max-retries", type=int, default=1, help="bounded 的自动重试上限")
+    parser.add_argument("--max-repairs", type=int, default=1, help="bounded 的模型修正上限")
     parser.add_argument("--strategy", choices=RECOVERY_STRATEGIES, default="typed", help="故障恢复策略")
     parser.add_argument("--fault", choices=FAULT_KINDS, help="模拟故障类型")
     parser.add_argument("--fault-target-call", type=int, default=1, help="从 1 开始的目标调用序号")
+    parser.add_argument("--fault-config", type=Path, help="自定义故障参数或字段的 JSON 文件")
+    parser.add_argument("--log-file", type=Path, default=DEFAULT_LOG_PATH, help="追加问答日志的 JSONL 文件")
     parser.add_argument("--trace", action="store_true", help="输出工具反馈与统计")
     args = parser.parse_args()
     if args.fault_target_call < 1:
         parser.error("--fault-target-call must be positive")
     if args.fault is None and args.fault_target_call != 1:
         parser.error("--fault-target-call requires --fault")
-    fault_plan = FaultPlan(args.fault, args.fault_target_call) if args.fault is not None else None
+    if args.fault_config is not None and args.fault is None:
+        parser.error("--fault-config 需要同时指定 --fault")
+    try:
+        if args.fault_config is not None:
+            fault_plan = FaultPlan.from_file(args.fault, args.fault_target_call, args.fault_config)
+        else:
+            fault_plan = FaultPlan(args.fault, args.fault_target_call) if args.fault else None
+    except (OSError, ValueError) as exc:
+        parser.error(f"故障配置无效：{exc}")
 
     db, temporary = resolve_db(args.db)
     try:
         model = DemoModel(start_with_error=fault_plan is None) if args.demo else ChatModel()
         agent = MinimalAgent(
             model, SQLQueryExecutor(db), max_turns=args.max_turns, fault_plan=fault_plan,
-            strategy=args.strategy, max_tool_calls=args.max_tool_calls,
+            strategy=args.strategy, max_tool_calls=args.max_tool_calls, log_path=args.log_file,
+            max_retries=args.max_retries, max_repairs=args.max_repairs,
         )
         if not args.demo and args.question is None:
             return run_interactive(agent, args.trace)
-        result = agent.run(DEMO_QUESTION if args.demo else args.question)
+        result = agent.run(
+            DEMO_QUESTION if args.demo else args.question,
+            log_mode="demo" if args.demo else "question",
+        )
     except KeyboardInterrupt:
         print("\n已退出 NLP_A4。")
         return 130

@@ -35,7 +35,10 @@ def _rows_equal(actual: Any, expected: Any, abs_tol: float = 1e-6) -> bool:
         if len(row_a) != len(row_e):
             return False
         for cell_a, cell_e in zip(row_a, row_e):
-            if isinstance(cell_a, (int, float)) and isinstance(cell_e, (int, float)):
+            if type(cell_a) is bool or type(cell_e) is bool:
+                if cell_a is not cell_e:
+                    return False
+            elif isinstance(cell_a, (int, float)) and isinstance(cell_e, (int, float)):
                 if not math.isclose(cell_a, cell_e, rel_tol=0.0, abs_tol=abs_tol):
                     return False
             elif cell_a != cell_e:
@@ -56,9 +59,10 @@ def _extract_rows(answer: str) -> list | None:
         payload = json.loads(text)
     except (ValueError, TypeError):
         return None
-    if not isinstance(payload, dict) or "rows" not in payload:
+    rows = payload.get("rows") if isinstance(payload, dict) else None
+    if not isinstance(rows, list) or not all(isinstance(row, list) for row in rows):
         return None
-    return payload["rows"]
+    return rows
 
 
 def grade(status: str, answer: str | None, expected_rows: list) -> dict[str, Any]:
@@ -90,15 +94,51 @@ def grade(status: str, answer: str | None, expected_rows: list) -> dict[str, Any
     }
 
 
-def judge_recovery(fault: str, faults_snapshot: dict | None, graded: dict, result_status: str) -> dict[str, Any]:
-    """判定是否发生恢复。
-
-    - clean：无故障，恢复口径不适用。
-    - 故障组：必须「实际触发故障 + agent 成功结束 + 答对」才算恢复。
-      故障未触发的 trial 单独标记，不计入恢复率分母。
-    """
-    triggered = bool(faults_snapshot and faults_snapshot.get("triggered"))
+def judge_recovery(fault: str, faults_snapshot: dict | None, graded: dict, result_status: str,
+                   *, steps: list[dict]) -> dict[str, Any]:
+    """仅在注入产生错误、此后查询成功且最终答对时判为恢复。"""
+    injected = bool(faults_snapshot and faults_snapshot.get("triggered"))
     if fault == "clean":
-        return {"applicable": False, "triggered": triggered, "recovered": None}
-    recovered = bool(triggered and result_status == "ok" and graded.get("correct"))
-    return {"applicable": True, "triggered": triggered, "recovered": recovered}
+        return {"applicable": False, "injected": False, "triggered": False,
+                "tool_recovered": None, "evidence_recovered": None, "recovered": None}
+    # 例如，自定义的“未知字段”恰好存在时，注入发生了但并未造成故障。
+    fault_steps = [index for index, step in enumerate(steps)
+                   if step.get("fault_kind") == fault and step.get("error_type")]
+    triggered = injected and bool(fault_steps)
+    later_steps = steps[fault_steps[-1] + 1:] if triggered else []
+    tool_recovered = any(step.get("action") == "accept" for step in later_steps)
+    evidence_recovered = any(step.get("rows_match_expected") is True for step in later_steps)
+    recovered = bool(tool_recovered and result_status == "ok" and graded.get("correct"))
+    return {"applicable": True, "injected": injected, "triggered": triggered,
+            "tool_recovered": tool_recovered, "evidence_recovered": evidence_recovered, "recovered": recovered}
+
+
+def diagnose(steps: list[dict], graded: dict, result_status: str) -> dict:
+    """按可验证的查询证据标记错在工具、查询结果还是答案。"""
+    expected = graded["expected_rows"]
+    successful = [step for step in steps if step.get("action") == "accept"]
+    for step in successful:
+        feedback = json.loads(step["feedback"])
+        data = feedback.get("data") or {}
+        step["rows_match_expected"] = not data.get("truncated") and _rows_equal(data.get("rows"), expected)
+    evidence_attempts = [step["attempt"] for step in successful if step["rows_match_expected"]]
+
+    if graded["correct"]:
+        stage = None
+    elif result_status == "model_error":
+        stage = "model_api"
+    elif not successful or result_status != "ok":
+        stage = "execution_incomplete"
+    elif graded["status"] == INVALID_FORMAT:
+        stage = "answer_format"
+    elif evidence_attempts:
+        stage = "answer_mismatch_with_evidence"
+    else:
+        # 多次查询可能需要组合，所以这里只断言没有单次结果与标准答案一致。
+        stage = "no_matching_query_rows"
+    return {
+        "query_succeeded": bool(successful),
+        "query_rows_matched": bool(evidence_attempts),
+        "evidence_attempts": evidence_attempts,
+        "failure_stage": stage,
+    }

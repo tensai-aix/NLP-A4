@@ -58,6 +58,10 @@ class DemoModel:
         }]}
 
 
+class ModelRequestError(RuntimeError):
+    """模型服务请求失败，或返回的响应不符合接口格式。"""
+
+
 class ChatModel:
     def __init__(self):
         """读取密钥和接口配置，默认连接 DeepSeek 官方接口。"""
@@ -76,6 +80,9 @@ class ChatModel:
         # 累计用量，供评测器汇总；每个 trial 用独立 ChatModel 实例即可隔离。
         self.usage = {
             "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "calls": 0,
+            "missing_usage_calls": 0,
+            "prompt_cache_hit_tokens": 0, "prompt_cache_miss_tokens": 0,
+            "missing_cache_usage_calls": 0,
         }
 
     def usage_snapshot(self):
@@ -95,16 +102,24 @@ class ChatModel:
             data=json.dumps(body).encode("utf-8"),
             headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"},
         )
+        self.usage["calls"] += 1
+        self.usage["missing_usage_calls"] += 1
+        self.usage["missing_cache_usage_calls"] += 1
         try:
             with urlopen(request, timeout=30) as response:
                 payload = json.load(response)
         except HTTPError as exc:
-            raise RuntimeError(f"Model API returned HTTP {exc.code}") from exc
+            raise ModelRequestError(f"模型接口返回 HTTP {exc.code}") from exc
         except (URLError, TimeoutError) as exc:
-            raise RuntimeError("Model API connection failed or timed out") from exc
-        # 用量缺失时记 0，不让评测因缺字段崩溃；键名对齐各兼容接口常见写法。
-        usage = payload.get("usage") or {}
-        self.usage["calls"] += 1
+            raise ModelRequestError("模型接口连接失败或超时。") from exc
+        except (UnicodeError, ValueError) as exc:
+            raise ModelRequestError("模型接口未返回有效 JSON。") from exc
+        if not isinstance(payload, dict):
+            raise ModelRequestError("模型接口响应格式异常。")
+        # 兼容接口的用量字段可能不完整，缺失时保留计数，避免把未知成本当作零。
+        usage = payload.get("usage")
+        usage = usage if isinstance(usage, dict) else {}
+        counts = {}
         for target, names in (
             ("prompt_tokens", ("prompt_tokens", "input_tokens")),
             ("completion_tokens", ("completion_tokens", "output_tokens")),
@@ -112,9 +127,21 @@ class ChatModel:
         ):
             for name in names:
                 value = usage.get(name)
-                if isinstance(value, (int, float)) and not isinstance(value, bool):
-                    self.usage[target] += int(value)
+                if type(value) is int and value >= 0:
+                    counts[target] = value
                     break
+        if {"prompt_tokens", "completion_tokens"} <= counts.keys():
+            self.usage["missing_usage_calls"] -= 1
+            counts.setdefault("total_tokens", counts["prompt_tokens"] + counts["completion_tokens"])
+        cached = usage.get("prompt_cache_hit_tokens")
+        uncached = usage.get("prompt_cache_miss_tokens")
+        if (type(cached) is int and cached >= 0 and type(uncached) is int and uncached >= 0
+                and cached + uncached == counts.get("prompt_tokens")):
+            self.usage["missing_cache_usage_calls"] -= 1
+            self.usage["prompt_cache_hit_tokens"] += cached
+            self.usage["prompt_cache_miss_tokens"] += uncached
+        for target, value in counts.items():
+            self.usage[target] += value
         try:
             message = payload["choices"][0]["message"]
             calls = message.get("tool_calls") or []
@@ -125,4 +152,4 @@ class ChatModel:
                     raise TypeError("invalid tool call")
             return {"content": message.get("content"), "tool_calls": calls}
         except (KeyError, IndexError, TypeError, AttributeError) as exc:
-            raise RuntimeError("Unexpected model API response format") from exc
+            raise ModelRequestError("模型接口响应格式异常。") from exc

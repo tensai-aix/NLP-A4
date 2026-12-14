@@ -7,7 +7,9 @@
       [
         5
       ]
-    ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
   },
   {
     "id": "Q02",
@@ -26,7 +28,9 @@
         "胡军",
         "2022-10-22"
       ]
-    ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
   },
   {
     "id": "Q03",
@@ -53,7 +57,9 @@
         "人力资源部",
         4
       ]
-    ]
+    ],
+    "category": "人事统计与分组",
+    "difficulty": "进阶"
   },
   {
     "id": "Q04",
@@ -80,7 +86,9 @@
         "人力资源部",
         "林欣"
       ]
-    ]
+    ],
+    "category": "跨表关联与人员关系",
+    "difficulty": "进阶"
   },
   {
     "id": "Q05",
@@ -99,7 +107,9 @@
         "高悦",
         32360
       ]
-    ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "基础"
   },
   {
     "id": "Q06",
@@ -114,7 +124,9 @@
         "2024Q4",
         2271000.0
       ]
-    ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "进阶"
   },
   {
     "id": "Q07",
@@ -125,7 +137,9 @@
         "郑宇",
         19
       ]
-    ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "进阶"
   },
   {
     "id": "Q08",
@@ -136,7 +150,9 @@
         "人力资源部",
         599000.0
       ]
-    ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "困难"
   },
   {
     "id": "Q09",
@@ -146,7 +162,9 @@
       [
         10
       ]
-    ]
+    ],
+    "category": "跨季度变化",
+    "difficulty": "困难"
   },
   {
     "id": "Q10",
@@ -156,6 +174,2353 @@
       [
         0
       ]
-    ]
+    ],
+    "category": "边界条件与综合分析",
+    "difficulty": "基础"
+  },
+  {
+    "id": "Q11",
+    "question": "列出上海办公的部门编号和名称，按部门编号升序。",
+    "reference_sql": "SELECT dept_id, dept_name FROM departments WHERE location = '上海' ORDER BY dept_id",
+    "expected_rows": [
+      [
+        1,
+        "销售部"
+      ],
+      [
+        3,
+        "市场部"
+      ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
+  },
+  {
+    "id": "Q12",
+    "question": "列出员工编号 104 到 109（含端点）之间的员工姓名和岗位，按员工编号升序。",
+    "reference_sql": "SELECT emp_name, job_title FROM employees WHERE emp_id BETWEEN 104 AND 109 ORDER BY emp_id",
+    "expected_rows": [
+      [
+        "赵敏",
+        "业务专员"
+      ],
+      [
+        "张伟",
+        "部门经理"
+      ],
+      [
+        "刘洋",
+        "高级工程师"
+      ],
+      [
+        "孙洁",
+        "高级工程师"
+      ],
+      [
+        "周涛",
+        "高级工程师"
+      ],
+      [
+        "吴静",
+        "部门经理"
+      ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
+  },
+  {
+    "id": "Q13",
+    "question": "统计 2021 年之前入职且工资不低于 25000 的员工人数。",
+    "reference_sql": "SELECT COUNT(*) FROM employees WHERE hire_date < '2021-01-01' AND salary >= 25000",
+    "expected_rows": [
+      [
+        6
+      ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
+  },
+  {
+    "id": "Q14",
+    "question": "列出工资在 [25000, 30000) 区间内的员工姓名和工资，按工资降序，同工资按员工编号升序。",
+    "reference_sql": "SELECT emp_name, salary FROM employees WHERE salary >= 25000 AND salary < 30000 ORDER BY salary DESC, emp_id",
+    "expected_rows": [
+      [
+        "罗成",
+        29790
+      ],
+      [
+        "周涛",
+        28990
+      ],
+      [
+        "冯雪",
+        28400
+      ],
+      [
+        "马超",
+        27810
+      ],
+      [
+        "林欣",
+        27220
+      ],
+      [
+        "赵敏",
+        27010
+      ],
+      [
+        "孙洁",
+        26420
+      ],
+      [
+        "郑宇",
+        25830
+      ],
+      [
+        "郭琳",
+        25240
+      ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
+  },
+  {
+    "id": "Q15",
+    "question": "列出所有姓张或姓吴的员工姓名及入职日期，按入职日期、员工编号升序。",
+    "reference_sql": "SELECT emp_name, hire_date FROM employees WHERE emp_name LIKE '张%' OR emp_name LIKE '吴%' ORDER BY hire_date, emp_id",
+    "expected_rows": [
+      [
+        "吴静",
+        "2021-01-14"
+      ],
+      [
+        "张伟",
+        "2023-01-21"
+      ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
+  },
+  {
+    "id": "Q16",
+    "question": "统计工资等于 24000 的员工数。",
+    "reference_sql": "SELECT COUNT(*) FROM employees WHERE salary = 24000",
+    "expected_rows": [
+      [
+        0
+      ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
+  },
+  {
+    "id": "Q17",
+    "question": "列出公司设有部门的不同办公城市，按城市名在 SQLite 中的默认排序升序。",
+    "reference_sql": "SELECT DISTINCT location FROM departments ORDER BY location",
+    "expected_rows": [
+      [
+        "上海"
+      ],
+      [
+        "北京"
+      ],
+      [
+        "杭州"
+      ],
+      [
+        "深圳"
+      ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
+  },
+  {
+    "id": "Q18",
+    "question": "找出全公司入职最晚的一名员工，返回姓名和入职日期。同日期选员工编号较小者。",
+    "reference_sql": "SELECT emp_name, hire_date FROM employees ORDER BY hire_date DESC, emp_id LIMIT 1",
+    "expected_rows": [
+      [
+        "何斌",
+        "2024-10-02"
+      ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
+  },
+  {
+    "id": "Q19",
+    "question": "列出 2024Q3 客户数为 5 或 17 的销售记录，返回记录编号和客户数，按记录编号升序。",
+    "reference_sql": "SELECT record_id, client_count FROM sales_performance WHERE quarter = '2024Q3' AND client_count IN (5, 17) ORDER BY record_id",
+    "expected_rows": [
+      [
+        1001,
+        5
+      ],
+      [
+        1013,
+        17
+      ],
+      [
+        1027,
+        5
+      ],
+      [
+        1039,
+        17
+      ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
+  },
+  {
+    "id": "Q20",
+    "question": "返回员工姓名包含「明」的员工人数和平均工资，平均工资保留两位小数。",
+    "reference_sql": "SELECT COUNT(*), ROUND(AVG(salary), 2) FROM employees WHERE emp_name LIKE '%明%'",
+    "expected_rows": [
+      [
+        1,
+        19300.0
+      ]
+    ],
+    "category": "筛选与数据核对",
+    "difficulty": "基础"
+  },
+  {
+    "id": "Q21",
+    "question": "列出北京办公部门的员工姓名、岗位和部门名称，按员工编号升序。",
+    "reference_sql": "SELECT e.emp_name, e.job_title, d.dept_name FROM employees e JOIN departments d ON d.dept_id=e.dept_id WHERE d.location='北京' ORDER BY e.emp_id",
+    "expected_rows": [
+      [
+        "张伟",
+        "部门经理",
+        "技术部"
+      ],
+      [
+        "刘洋",
+        "高级工程师",
+        "技术部"
+      ],
+      [
+        "孙洁",
+        "高级工程师",
+        "技术部"
+      ],
+      [
+        "周涛",
+        "高级工程师",
+        "技术部"
+      ]
+    ],
+    "category": "跨表关联与人员关系",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q22",
+    "question": "找出唐磊所在部门的名称、办公城市和部门经理姓名。",
+    "reference_sql": "SELECT d.dept_name, d.location, m.emp_name FROM employees e JOIN departments d ON d.dept_id=e.dept_id JOIN employees m ON m.emp_id=d.manager_id WHERE e.emp_name='唐磊'",
+    "expected_rows": [
+      [
+        "人力资源部",
+        "杭州",
+        "林欣"
+      ]
+    ],
+    "category": "跨表关联与人员关系",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q23",
+    "question": "列出工资高于本部门经理的员工姓名、部门经理姓名和工资差额（员工减经理），按差额降序，再按员工编号升序。",
+    "reference_sql": "SELECT e.emp_name,m.emp_name,e.salary-m.salary FROM employees e JOIN departments d ON d.dept_id=e.dept_id JOIN employees m ON m.emp_id=d.manager_id WHERE e.salary>m.salary ORDER BY e.salary-m.salary DESC,e.emp_id",
+    "expected_rows": [
+      [
+        "赵敏",
+        "陈明",
+        7710
+      ],
+      [
+        "周涛",
+        "张伟",
+        7710
+      ],
+      [
+        "何斌",
+        "吴静",
+        7710
+      ],
+      [
+        "胡军",
+        "郭琳",
+        7710
+      ],
+      [
+        "唐磊",
+        "林欣",
+        7710
+      ],
+      [
+        "王芳",
+        "陈明",
+        5140
+      ],
+      [
+        "孙洁",
+        "张伟",
+        5140
+      ],
+      [
+        "冯雪",
+        "吴静",
+        5140
+      ],
+      [
+        "朱霞",
+        "郭琳",
+        5140
+      ],
+      [
+        "高悦",
+        "林欣",
+        5140
+      ],
+      [
+        "李雷",
+        "陈明",
+        2570
+      ],
+      [
+        "刘洋",
+        "张伟",
+        2570
+      ],
+      [
+        "郑宇",
+        "吴静",
+        2570
+      ],
+      [
+        "马超",
+        "郭琳",
+        2570
+      ],
+      [
+        "罗成",
+        "林欣",
+        2570
+      ]
+    ],
+    "category": "跨表关联与人员关系",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q24",
+    "question": "列出比本部门经理更早入职的员工姓名、员工入职日期和经理入职日期，按员工编号升序。",
+    "reference_sql": "SELECT e.emp_name,e.hire_date,m.hire_date FROM employees e JOIN departments d ON d.dept_id=e.dept_id JOIN employees m ON m.emp_id=d.manager_id WHERE e.hire_date<m.hire_date ORDER BY e.emp_id",
+    "expected_rows": [
+      [
+        "孙洁",
+        "2019-07-04",
+        "2023-01-21"
+      ],
+      [
+        "周涛",
+        "2020-10-09",
+        "2023-01-21"
+      ],
+      [
+        "高悦",
+        "2019-07-10",
+        "2023-01-27"
+      ],
+      [
+        "唐磊",
+        "2020-10-15",
+        "2023-01-27"
+      ]
+    ],
+    "category": "跨表关联与人员关系",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q25",
+    "question": "列出财务部和市场部经理的姓名、部门名和 2024Q4 销售额，按部门编号升序。",
+    "reference_sql": "SELECT e.emp_name,d.dept_name,s.sales_amount FROM departments d JOIN employees e ON e.emp_id=d.manager_id JOIN sales_performance s ON s.emp_id=e.emp_id AND s.quarter='2024Q4' WHERE d.dept_name IN ('财务部','市场部') ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "吴静",
+        "市场部",
+        107100
+      ],
+      [
+        "郭琳",
+        "财务部",
+        125200
+      ]
+    ],
+    "category": "跨表关联与人员关系",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q26",
+    "question": "列出员工编号 101 的同部门同事（不含本人）的姓名和工号，按工号升序。",
+    "reference_sql": "SELECT colleague.emp_name,colleague.emp_id FROM employees target JOIN employees colleague ON colleague.dept_id=target.dept_id AND colleague.emp_id<>target.emp_id WHERE target.emp_id=101 ORDER BY colleague.emp_id",
+    "expected_rows": [
+      [
+        "李雷",
+        102
+      ],
+      [
+        "王芳",
+        103
+      ],
+      [
+        "赵敏",
+        104
+      ]
+    ],
+    "category": "跨表关联与人员关系",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q27",
+    "question": "列出员工编号 110 到 113 在 2024Q4 的姓名、部门名称和客户数，按员工编号升序。",
+    "reference_sql": "SELECT e.emp_name,d.dept_name,s.client_count FROM sales_performance s JOIN employees e ON e.emp_id=s.emp_id JOIN departments d ON d.dept_id=e.dept_id WHERE s.quarter='2024Q4' AND e.emp_id BETWEEN 110 AND 113 ORDER BY e.emp_id",
+    "expected_rows": [
+      [
+        "郑宇",
+        "市场部",
+        19
+      ],
+      [
+        "冯雪",
+        "市场部",
+        8
+      ],
+      [
+        "何斌",
+        "市场部",
+        11
+      ],
+      [
+        "郭琳",
+        "财务部",
+        14
+      ]
+    ],
+    "category": "跨表关联与人员关系",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q28",
+    "question": "计算销售部经理和技术部经理的工资差（技术部减销售部），只返回差额。",
+    "reference_sql": "SELECT MAX(CASE WHEN d.dept_name='技术部' THEN e.salary END)-MAX(CASE WHEN d.dept_name='销售部' THEN e.salary END) FROM departments d JOIN employees e ON e.emp_id=d.manager_id WHERE d.dept_name IN ('销售部','技术部')",
+    "expected_rows": [
+      [
+        1980
+      ]
+    ],
+    "category": "跨表关联与人员关系",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q29",
+    "question": "列出郑宇两个季度的季度、销售额和客户数，按季度升序。",
+    "reference_sql": "SELECT s.quarter,s.sales_amount,s.client_count FROM sales_performance s JOIN employees e ON e.emp_id=s.emp_id WHERE e.emp_name='郑宇' ORDER BY s.quarter",
+    "expected_rows": [
+      [
+        "2024Q3",
+        96600,
+        10
+      ],
+      [
+        "2024Q4",
+        111400,
+        19
+      ]
+    ],
+    "category": "跨表关联与人员关系",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q30",
+    "question": "列出不同部门中工资差绝对值小于 200 的员工对，返回两人姓名和工资差绝对值。每对仅出现一次，较小员工编号在前，按两个员工编号依次升序。",
+    "reference_sql": "SELECT a.emp_name,b.emp_name,ABS(a.salary-b.salary) FROM employees a JOIN employees b ON a.emp_id<b.emp_id AND a.dept_id<>b.dept_id WHERE ABS(a.salary-b.salary)<200 ORDER BY a.emp_id,b.emp_id",
+    "expected_rows": [],
+    "category": "跨表关联与人员关系",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q31",
+    "question": "按部门编号升序列出各部门名称、平均工资（两位小数）、最低工资和最高工资。",
+    "reference_sql": "SELECT d.dept_name,ROUND(AVG(e.salary),2),MIN(e.salary),MAX(e.salary) FROM departments d JOIN employees e ON e.dept_id=d.dept_id GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        23155.0,
+        19300,
+        27010
+      ],
+      [
+        "技术部",
+        25135.0,
+        21280,
+        28990
+      ],
+      [
+        "市场部",
+        27115.0,
+        23260,
+        30970
+      ],
+      [
+        "财务部",
+        29095.0,
+        25240,
+        32950
+      ],
+      [
+        "人力资源部",
+        31075.0,
+        27220,
+        34930
+      ]
+    ],
+    "category": "人事统计与分组",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q32",
+    "question": "按员工人数降序列出岗位、人数和工资总额。人数相同按工资总额降序，再按岗位名的 SQLite 默认排序升序。",
+    "reference_sql": "SELECT job_title,COUNT(*),SUM(salary) FROM employees GROUP BY job_title ORDER BY COUNT(*) DESC,SUM(salary) DESC,job_title",
+    "expected_rows": [
+      [
+        "业务专员",
+        12,
+        346740
+      ],
+      [
+        "部门经理",
+        5,
+        116300
+      ],
+      [
+        "高级工程师",
+        3,
+        79260
+      ]
+    ],
+    "category": "人事统计与分组",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q33",
+    "question": "按入职年份升序列出各年的年份（整数）、人数和平均工资（保留两位小数）。",
+    "reference_sql": "SELECT CAST(SUBSTR(hire_date,1,4) AS INTEGER) AS hire_year,COUNT(*),ROUND(AVG(salary),2) FROM employees GROUP BY hire_year ORDER BY hire_year",
+    "expected_rows": [
+      [
+        2019,
+        4,
+        25830.0
+      ],
+      [
+        2020,
+        4,
+        28400.0
+      ],
+      [
+        2021,
+        3,
+        26026.67
+      ],
+      [
+        2022,
+        3,
+        28596.67
+      ],
+      [
+        2023,
+        3,
+        25633.33
+      ],
+      [
+        2024,
+        3,
+        28203.33
+      ]
+    ],
+    "category": "人事统计与分组",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q34",
+    "question": "找出平均工资至少 28000 的部门，返回部门名称和平均工资（两位小数），按平均工资降序，同值时按部门编号升序。",
+    "reference_sql": "SELECT d.dept_name,ROUND(AVG(e.salary),2) FROM departments d JOIN employees e ON e.dept_id=d.dept_id GROUP BY d.dept_id,d.dept_name HAVING AVG(e.salary)>=28000 ORDER BY AVG(e.salary) DESC,d.dept_id",
+    "expected_rows": [
+      [
+        "人力资源部",
+        31075.0
+      ],
+      [
+        "财务部",
+        29095.0
+      ]
+    ],
+    "category": "人事统计与分组",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q35",
+    "question": "找出员工最多的办公城市，返回城市、部门数、员工数。员工数并列时按城市名的 SQLite 默认排序取最前一个。",
+    "reference_sql": "SELECT d.location,COUNT(DISTINCT d.dept_id),COUNT(e.emp_id) FROM departments d JOIN employees e ON e.dept_id=d.dept_id GROUP BY d.location ORDER BY COUNT(e.emp_id) DESC,d.location LIMIT 1",
+    "expected_rows": [
+      [
+        "上海",
+        2,
+        8
+      ]
+    ],
+    "category": "人事统计与分组",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q36",
+    "question": "把工资分成三档（低于 24000、[24000,28000)、不低于 28000），只返回一行，依次给出低、中、高三档人数。",
+    "reference_sql": "SELECT SUM(CASE WHEN salary<24000 THEN 1 ELSE 0 END),SUM(CASE WHEN salary>=24000 AND salary<28000 THEN 1 ELSE 0 END),SUM(CASE WHEN salary>=28000 THEN 1 ELSE 0 END) FROM employees",
+    "expected_rows": [
+      [
+        5,
+        7,
+        8
+      ]
+    ],
+    "category": "人事统计与分组",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q37",
+    "question": "按部门编号升序列出各部门名称、2022 年及以后入职人数、2022 年以前入职人数。人数为零也要保留该部门。",
+    "reference_sql": "SELECT d.dept_name,SUM(CASE WHEN e.hire_date>='2022-01-01' THEN 1 ELSE 0 END),SUM(CASE WHEN e.hire_date<'2022-01-01' THEN 1 ELSE 0 END) FROM departments d LEFT JOIN employees e ON e.dept_id=d.dept_id GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        1,
+        3
+      ],
+      [
+        "技术部",
+        2,
+        2
+      ],
+      [
+        "市场部",
+        3,
+        1
+      ],
+      [
+        "财务部",
+        1,
+        3
+      ],
+      [
+        "人力资源部",
+        2,
+        2
+      ]
+    ],
+    "category": "人事统计与分组",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q38",
+    "question": "按部门编号升序列出各部门名称，以及该部门非经理员工的平均工资（保留两位小数）。",
+    "reference_sql": "SELECT d.dept_name,ROUND(AVG(e.salary),2) FROM departments d LEFT JOIN employees e ON e.dept_id=d.dept_id AND e.emp_id<>d.manager_id GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        24440.0
+      ],
+      [
+        "技术部",
+        26420.0
+      ],
+      [
+        "市场部",
+        28400.0
+      ],
+      [
+        "财务部",
+        30380.0
+      ],
+      [
+        "人力资源部",
+        32360.0
+      ]
+    ],
+    "category": "人事统计与分组",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q39",
+    "question": "只返回一行，依次给出所有部门经理平均工资、所有非经理员工平均工资，均保留两位小数。",
+    "reference_sql": "SELECT ROUND(AVG(CASE WHEN e.emp_id=d.manager_id THEN e.salary END),2),ROUND(AVG(CASE WHEN e.emp_id<>d.manager_id THEN e.salary END),2) FROM employees e JOIN departments d ON d.dept_id=e.dept_id",
+    "expected_rows": [
+      [
+        23260.0,
+        28400.0
+      ]
+    ],
+    "category": "人事统计与分组",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q40",
+    "question": "找出工资总额最高的两个办公城市，返回城市和工资总额。总额并列时按城市名的 SQLite 默认排序升序。",
+    "reference_sql": "SELECT d.location,SUM(e.salary) FROM departments d JOIN employees e ON e.dept_id=d.dept_id GROUP BY d.location ORDER BY SUM(e.salary) DESC,d.location LIMIT 2",
+    "expected_rows": [
+      [
+        "上海",
+        201080
+      ],
+      [
+        "杭州",
+        124300
+      ]
+    ],
+    "category": "人事统计与分组",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q41",
+    "question": "按季度升序返回季度、销售记录数、累计客户数。累计客户数直接对 client_count 求和。",
+    "reference_sql": "SELECT quarter,COUNT(*),SUM(client_count) FROM sales_performance GROUP BY quarter ORDER BY quarter",
+    "expected_rows": [
+      [
+        "2024Q3",
+        20,
+        220
+      ],
+      [
+        "2024Q4",
+        20,
+        242
+      ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q42",
+    "question": "按部门编号升序，列出 2024Q3 各部门名称、销售总额和人均销售额（两位小数）。",
+    "reference_sql": "SELECT d.dept_name,SUM(s.sales_amount),ROUND(SUM(s.sales_amount)*1.0/COUNT(DISTINCT e.emp_id),2) FROM sales_performance s JOIN employees e ON e.emp_id=s.emp_id JOIN departments d ON d.dept_id=e.dept_id WHERE s.quarter='2024Q3' GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        266600,
+        66650.0
+      ],
+      [
+        "技术部",
+        330200,
+        82550.0
+      ],
+      [
+        "市场部",
+        393800,
+        98450.0
+      ],
+      [
+        "财务部",
+        457400,
+        114350.0
+      ],
+      [
+        "人力资源部",
+        521000,
+        130250.0
+      ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q43",
+    "question": "按部门编号升序返回 2024Q4 各部门名称及销售额不低于 120000 的员工数，计数为零的部门也保留。",
+    "reference_sql": "SELECT d.dept_name,COUNT(s.emp_id) FROM departments d LEFT JOIN employees e ON e.dept_id=d.dept_id LEFT JOIN sales_performance s ON s.emp_id=e.emp_id AND s.quarter='2024Q4' AND s.sales_amount>=120000 GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        0
+      ],
+      [
+        "技术部",
+        0
+      ],
+      [
+        "市场部",
+        1
+      ],
+      [
+        "财务部",
+        4
+      ],
+      [
+        "人力资源部",
+        4
+      ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q44",
+    "question": "找出 2024Q3 累计客户数最多的部门，返回部门名称和累计客户数，并列取部门编号最小者。",
+    "reference_sql": "SELECT d.dept_name,SUM(s.client_count) FROM sales_performance s JOIN employees e ON e.emp_id=s.emp_id JOIN departments d ON d.dept_id=e.dept_id WHERE s.quarter='2024Q3' GROUP BY d.dept_id,d.dept_name ORDER BY SUM(s.client_count) DESC,d.dept_id LIMIT 1",
+    "expected_rows": [
+      [
+        "人力资源部",
+        56
+      ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q45",
+    "question": "列出上海办公部门 2024Q4 的销售记录数、销售总额和客户数合计，只返回一行。",
+    "reference_sql": "SELECT COUNT(*),SUM(s.sales_amount),SUM(s.client_count) FROM sales_performance s JOIN employees e ON e.emp_id=s.emp_id JOIN departments d ON d.dept_id=e.dept_id WHERE d.location='上海' AND s.quarter='2024Q4'",
+    "expected_rows": [
+      [
+        8,
+        763600,
+        96
+      ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q46",
+    "question": "按员工编号升序列出两季度累计客户数至少 28 的员工，返回姓名和累计客户数。",
+    "reference_sql": "SELECT e.emp_name,SUM(s.client_count) FROM employees e JOIN sales_performance s ON s.emp_id=e.emp_id GROUP BY e.emp_id,e.emp_name HAVING SUM(s.client_count)>=28 ORDER BY e.emp_id",
+    "expected_rows": [
+      [
+        "张伟",
+        31
+      ],
+      [
+        "郑宇",
+        29
+      ],
+      [
+        "郭琳",
+        30
+      ],
+      [
+        "罗成",
+        28
+      ],
+      [
+        "高悦",
+        33
+      ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q47",
+    "question": "列出 2024Q4 销售额至少 100000 且客户数低于 10 的员工姓名、销售额、客户数，按销售额降序，次按员工编号升序。",
+    "reference_sql": "SELECT e.emp_name,s.sales_amount,s.client_count FROM sales_performance s JOIN employees e ON e.emp_id=s.emp_id WHERE s.quarter='2024Q4' AND s.sales_amount>=100000 AND s.client_count<10 ORDER BY s.sales_amount DESC,e.emp_id",
+    "expected_rows": [
+      [
+        "唐磊",
+        156200,
+        7
+      ],
+      [
+        "胡军",
+        138100,
+        9
+      ],
+      [
+        "朱霞",
+        133800,
+        6
+      ],
+      [
+        "冯雪",
+        115700,
+        8
+      ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q48",
+    "question": "按 2024Q4 销售总额降序列出各岗位、销售总额和客户数合计。同总额时按岗位名的 SQLite 默认排序升序。",
+    "reference_sql": "SELECT e.job_title,SUM(s.sales_amount),SUM(s.client_count) FROM employees e JOIN sales_performance s ON s.emp_id=e.emp_id WHERE s.quarter='2024Q4' GROUP BY e.job_title ORDER BY SUM(s.sales_amount) DESC,e.job_title",
+    "expected_rows": [
+      [
+        "业务专员",
+        1442700,
+        146
+      ],
+      [
+        "部门经理",
+        535500,
+        66
+      ],
+      [
+        "高级工程师",
+        292800,
+        30
+      ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q49",
+    "question": "只返回一行，依次给出 2024Q4 销售额超过 130000 的记录数、等于 130000 的记录数、低于 130000 的记录数。",
+    "reference_sql": "SELECT SUM(CASE WHEN sales_amount>130000 THEN 1 ELSE 0 END),SUM(CASE WHEN sales_amount=130000 THEN 1 ELSE 0 END),SUM(CASE WHEN sales_amount<130000 THEN 1 ELSE 0 END) FROM sales_performance WHERE quarter='2024Q4'",
+    "expected_rows": [
+      [
+        6,
+        0,
+        14
+      ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q50",
+    "question": "按部门编号升序，列出各部门名称、全体员工两季度销售总额、其中本部门经理的两季度销售额。",
+    "reference_sql": "SELECT d.dept_name,SUM(s.sales_amount),SUM(CASE WHEN e.emp_id=d.manager_id THEN s.sales_amount ELSE 0 END) FROM departments d JOIN employees e ON e.dept_id=d.dept_id JOIN sales_performance s ON s.emp_id=e.emp_id GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        576000,
+        132000
+      ],
+      [
+        "技术部",
+        712000,
+        166000
+      ],
+      [
+        "市场部",
+        848000,
+        200000
+      ],
+      [
+        "财务部",
+        984000,
+        234000
+      ],
+      [
+        "人力资源部",
+        1120000,
+        268000
+      ]
+    ],
+    "category": "销售汇总与业务筛选",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "Q51",
+    "question": "返回每个部门工资第二高的员工，列为部门名称、员工姓名、工资。部门内按工资降序、员工编号升序排位置，最终按部门编号升序。",
+    "reference_sql": "WITH ranked AS ( SELECT d.dept_id,d.dept_name,e.emp_name,e.salary, ROW_NUMBER() OVER(PARTITION BY d.dept_id ORDER BY e.salary DESC,e.emp_id) AS pos FROM departments d JOIN employees e ON e.dept_id=d.dept_id) SELECT dept_name,emp_name,salary FROM ranked WHERE pos=2 ORDER BY dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        "王芳",
+        24440
+      ],
+      [
+        "技术部",
+        "孙洁",
+        26420
+      ],
+      [
+        "市场部",
+        "冯雪",
+        28400
+      ],
+      [
+        "财务部",
+        "朱霞",
+        30380
+      ],
+      [
+        "人力资源部",
+        "高悦",
+        32360
+      ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q52",
+    "question": "列出 2024Q4 每部门销售额前两名，返回部门、员工姓名、销售额、部门内名次。并列按员工编号升序打破，最终按部门编号、名次升序。",
+    "reference_sql": "WITH ranked AS ( SELECT d.dept_id,d.dept_name,e.emp_name,s.sales_amount, ROW_NUMBER() OVER(PARTITION BY d.dept_id ORDER BY s.sales_amount DESC,e.emp_id) AS pos FROM departments d JOIN employees e ON e.dept_id=d.dept_id JOIN sales_performance s ON s.emp_id=e.emp_id WHERE s.quarter='2024Q4') SELECT dept_name,emp_name,sales_amount,pos FROM ranked WHERE pos<=2 ORDER BY dept_id,pos",
+    "expected_rows": [
+      [
+        "销售部",
+        "赵敏",
+        83800,
+        1
+      ],
+      [
+        "销售部",
+        "王芳",
+        79500,
+        2
+      ],
+      [
+        "技术部",
+        "周涛",
+        101900,
+        1
+      ],
+      [
+        "技术部",
+        "孙洁",
+        97600,
+        2
+      ],
+      [
+        "市场部",
+        "何斌",
+        120000,
+        1
+      ],
+      [
+        "市场部",
+        "冯雪",
+        115700,
+        2
+      ],
+      [
+        "财务部",
+        "胡军",
+        138100,
+        1
+      ],
+      [
+        "财务部",
+        "朱霞",
+        133800,
+        2
+      ],
+      [
+        "人力资源部",
+        "唐磊",
+        156200,
+        1
+      ],
+      [
+        "人力资源部",
+        "高悦",
+        151900,
+        2
+      ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q53",
+    "question": "列出 2024Q4 客户数排在前两个不同数值档位的所有员工，返回姓名、客户数和密集排名；按排名、员工编号升序。",
+    "reference_sql": "WITH ranked AS ( SELECT e.emp_id,e.emp_name,s.client_count,DENSE_RANK() OVER(ORDER BY s.client_count DESC) AS pos FROM employees e JOIN sales_performance s ON s.emp_id=e.emp_id WHERE s.quarter='2024Q4') SELECT emp_name,client_count,pos FROM ranked WHERE pos<=2 ORDER BY pos,emp_id",
+    "expected_rows": [
+      [
+        "郑宇",
+        19,
+        1
+      ],
+      [
+        "张伟",
+        18,
+        2
+      ],
+      [
+        "高悦",
+        18,
+        2
+      ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q54",
+    "question": "各部门按入职日期升序、员工编号升序取第 1 名，列出部门、员工姓名和入职日期，最终按部门编号升序。",
+    "reference_sql": "WITH ranked AS ( SELECT d.dept_id,d.dept_name,e.emp_name,e.hire_date, ROW_NUMBER() OVER(PARTITION BY d.dept_id ORDER BY e.hire_date,e.emp_id) AS pos FROM departments d JOIN employees e ON e.dept_id=d.dept_id) SELECT dept_name,emp_name,hire_date FROM ranked WHERE pos=1 ORDER BY dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        "陈明",
+        "2019-01-01"
+      ],
+      [
+        "技术部",
+        "孙洁",
+        "2019-07-04"
+      ],
+      [
+        "市场部",
+        "吴静",
+        "2021-01-14"
+      ],
+      [
+        "财务部",
+        "郭琳",
+        "2019-01-07"
+      ],
+      [
+        "人力资源部",
+        "高悦",
+        "2019-07-10"
+      ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q55",
+    "question": "按员工编号升序列出全公司工资排名第 6 到第 9 位的员工姓名、工资和原始排名。按工资降序编排名，同工资按员工编号升序。",
+    "reference_sql": "WITH ranked AS ( SELECT emp_id,emp_name,salary,ROW_NUMBER() OVER(ORDER BY salary DESC,emp_id) AS pos FROM employees) SELECT emp_name,salary,pos FROM ranked WHERE pos BETWEEN 6 AND 9 ORDER BY emp_id",
+    "expected_rows": [
+      [
+        "周涛",
+        28990,
+        7
+      ],
+      [
+        "冯雪",
+        28400,
+        8
+      ],
+      [
+        "马超",
+        27810,
+        9
+      ],
+      [
+        "罗成",
+        29790,
+        6
+      ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q56",
+    "question": "返回各部门的工资中位数，列为部门名称、中位数（两位小数），按部门编号升序。偶数人数取中间两人的平均。",
+    "reference_sql": "WITH ranked AS ( SELECT dept_id,salary,ROW_NUMBER() OVER(PARTITION BY dept_id ORDER BY salary,emp_id) AS pos, COUNT(*) OVER(PARTITION BY dept_id) AS n FROM employees) SELECT d.dept_name,ROUND(AVG(r.salary),2) FROM ranked r JOIN departments d ON d.dept_id=r.dept_id WHERE r.pos IN ((r.n+1)/2,(r.n+2)/2) GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        23155.0
+      ],
+      [
+        "技术部",
+        25135.0
+      ],
+      [
+        "市场部",
+        27115.0
+      ],
+      [
+        "财务部",
+        29095.0
+      ],
+      [
+        "人力资源部",
+        31075.0
+      ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q57",
+    "question": "返回按部门编号依次累计的工资总额，列为部门名称、部门工资总额、截至该部门的累计工资总额。",
+    "reference_sql": "WITH payroll AS ( SELECT d.dept_id,d.dept_name,SUM(e.salary) AS total FROM departments d JOIN employees e ON e.dept_id=d.dept_id GROUP BY d.dept_id,d.dept_name) SELECT dept_name,total,SUM(total) OVER(ORDER BY dept_id ROWS UNBOUNDED PRECEDING) FROM payroll ORDER BY dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        92620,
+        92620
+      ],
+      [
+        "技术部",
+        100540,
+        193160
+      ],
+      [
+        "市场部",
+        108460,
+        301620
+      ],
+      [
+        "财务部",
+        116380,
+        418000
+      ],
+      [
+        "人力资源部",
+        124300,
+        542300
+      ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q58",
+    "question": "各季度按客户数降序、销售额降序、员工编号升序选第一名，返回季度、员工姓名、客户数和销售额，按季度升序。",
+    "reference_sql": "WITH ranked AS ( SELECT s.quarter,e.emp_name,s.client_count,s.sales_amount, ROW_NUMBER() OVER(PARTITION BY s.quarter ORDER BY s.client_count DESC,s.sales_amount DESC,e.emp_id) AS pos FROM sales_performance s JOIN employees e ON e.emp_id=s.emp_id) SELECT quarter,emp_name,client_count,sales_amount FROM ranked WHERE pos=1 ORDER BY quarter",
+    "expected_rows": [
+      [
+        "2024Q3",
+        "唐磊",
+        17,
+        135800
+      ],
+      [
+        "2024Q4",
+        "郑宇",
+        19,
+        111400
+      ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q59",
+    "question": "按公司员工工资降序（并列按员工编号升序）列出前五名，返回姓名、工资和与排名紧随其后的员工的工资差，两位小数。第 5 名仍和全公司第 6 名比较。",
+    "reference_sql": "WITH ranked AS ( SELECT emp_id,emp_name,salary,LEAD(salary) OVER(ORDER BY salary DESC,emp_id) AS next_salary FROM employees) SELECT emp_name,salary,ROUND(salary-next_salary,2) FROM ranked ORDER BY salary DESC,emp_id LIMIT 5",
+    "expected_rows": [
+      [
+        "唐磊",
+        34930,
+        1980.0
+      ],
+      [
+        "胡军",
+        32950,
+        590.0
+      ],
+      [
+        "高悦",
+        32360,
+        1390.0
+      ],
+      [
+        "何斌",
+        30970,
+        590.0
+      ],
+      [
+        "朱霞",
+        30380,
+        590.0
+      ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q60",
+    "question": "按 2024Q4 销售表现比较员工在公司和部门的排名。列出两种名次都为第 1 或第 2 位的员工，返回姓名、公司名次和部门名次，按公司名次升序。各排名按销售额降序、员工编号升序。",
+    "reference_sql": "WITH ranked AS ( SELECT e.emp_name,ROW_NUMBER() OVER(ORDER BY s.sales_amount DESC,e.emp_id) AS company_rank, ROW_NUMBER() OVER(PARTITION BY e.dept_id ORDER BY s.sales_amount DESC,e.emp_id) AS dept_rank FROM employees e JOIN sales_performance s ON s.emp_id=e.emp_id WHERE s.quarter='2024Q4') SELECT emp_name,company_rank,dept_rank FROM ranked WHERE company_rank<=2 AND dept_rank<=2 ORDER BY company_rank",
+    "expected_rows": [
+      [
+        "唐磊",
+        1,
+        1
+      ],
+      [
+        "高悦",
+        2,
+        2
+      ]
+    ],
+    "category": "排名与窗口函数",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q61",
+    "question": "按部门编号升序列出各部门名称、2024Q3 销售总额、2024Q4 销售总额及增长额（Q4 减 Q3）。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') , totals AS ( SELECT d.dept_id,d.dept_name,SUM(p.s3) AS s3,SUM(p.s4) AS s4, SUM(p.c3) AS c3,SUM(p.c4) AS c4 FROM paired p JOIN departments d ON d.dept_id=p.dept_id GROUP BY d.dept_id,d.dept_name) SELECT dept_name,s3,s4,s4-s3 FROM totals ORDER BY dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        266600,
+        309400,
+        42800
+      ],
+      [
+        "技术部",
+        330200,
+        381800,
+        51600
+      ],
+      [
+        "市场部",
+        393800,
+        454200,
+        60400
+      ],
+      [
+        "财务部",
+        457400,
+        526600,
+        69200
+      ],
+      [
+        "人力资源部",
+        521000,
+        599000,
+        78000
+      ]
+    ],
+    "category": "跨季度变化",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q62",
+    "question": "2024Q4 相比 2024Q3 销售总额增长率最高的是哪个部门？返回部门名称和增长百分比（两位小数，不带百分号）。按未四舍五入的增长率排名，并列选部门编号最小者。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') , totals AS ( SELECT d.dept_id,d.dept_name,SUM(p.s3) AS s3,SUM(p.s4) AS s4, SUM(p.c3) AS c3,SUM(p.c4) AS c4 FROM paired p JOIN departments d ON d.dept_id=p.dept_id GROUP BY d.dept_id,d.dept_name) SELECT dept_name,ROUND((s4-s3)*100.0/s3,2) FROM totals ORDER BY (s4-s3)*1.0/s3 DESC,dept_id LIMIT 1",
+    "expected_rows": [
+      [
+        "销售部",
+        16.05
+      ]
+    ],
+    "category": "跨季度变化",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q63",
+    "question": "列出个人销售额增加但客户数下降的员工姓名、销售额增量和客户数变化量（均为 Q4 减 Q3），按员工编号升序。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') SELECT emp_name,s4-s3,c4-c3 FROM paired WHERE s4>s3 AND c4<c3 ORDER BY emp_id",
+    "expected_rows": [
+      [
+        "刘洋",
+        12600,
+        -8
+      ],
+      [
+        "孙洁",
+        13200,
+        -7
+      ],
+      [
+        "冯雪",
+        15400,
+        -4
+      ],
+      [
+        "何斌",
+        16000,
+        -3
+      ],
+      [
+        "郭琳",
+        16400,
+        -2
+      ],
+      [
+        "朱霞",
+        17600,
+        -1
+      ],
+      [
+        "唐磊",
+        20400,
+        -10
+      ]
+    ],
+    "category": "跨季度变化",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q64",
+    "question": "按员工编号升序列出两季度客户数完全相同的员工姓名和该客户数。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') SELECT emp_name,c3 FROM paired WHERE c3=c4 ORDER BY emp_id",
+    "expected_rows": [
+      [
+        "胡军",
+        9
+      ]
+    ],
+    "category": "跨季度变化",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q65",
+    "question": "按部门编号升序返回各部门名称和两个季度客户数都不低于 12 的员工人数，计数为零也保留。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') SELECT d.dept_name,COUNT(p.emp_id) FROM departments d LEFT JOIN paired p ON p.dept_id=d.dept_id AND p.c3>=12 AND p.c4>=12 GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        0
+      ],
+      [
+        "技术部",
+        1
+      ],
+      [
+        "市场部",
+        0
+      ],
+      [
+        "财务部",
+        1
+      ],
+      [
+        "人力资源部",
+        2
+      ]
+    ],
+    "category": "跨季度变化",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q66",
+    "question": "返回 Q4 相对 Q3 客户数增加最多的两名员工姓名和增加人数，按增加量降序，同增量按员工编号升序。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') SELECT emp_name,c4-c3 FROM paired ORDER BY c4-c3 DESC,emp_id LIMIT 2",
+    "expected_rows": [
+      [
+        "马超",
+        12
+      ],
+      [
+        "郑宇",
+        9
+      ]
+    ],
+    "category": "跨季度变化",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q67",
+    "question": "给出全公司 Q4 相对 Q3 的销售额增长百分比和累计客户数增长百分比（两位小数，不带百分号，只返回一行）。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') SELECT ROUND((SUM(s4)-SUM(s3))*100.0/SUM(s3),2),ROUND((SUM(c4)-SUM(c3))*100.0/SUM(c3),2) FROM paired",
+    "expected_rows": [
+      [
+        15.34,
+        10.0
+      ]
+    ],
+    "category": "跨季度变化",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q68",
+    "question": "找出 Q3 销售额低于 100000、Q4 达到或超过 100000 的员工，返回姓名和两季度销售额，按编号升序。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') SELECT emp_name,s3,s4 FROM paired WHERE s3<100000 AND s4>=100000 ORDER BY emp_id",
+    "expected_rows": [
+      [
+        "周涛",
+        88100,
+        101900
+      ],
+      [
+        "吴静",
+        92900,
+        107100
+      ],
+      [
+        "郑宇",
+        96600,
+        111400
+      ]
+    ],
+    "category": "跨季度变化",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q69",
+    "question": "按部门编号升序列出各部门名称、Q3 客户数合计、Q4 客户数合计，只保留 Q4 合计比 Q3 低的部门。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') , totals AS ( SELECT d.dept_id,d.dept_name,SUM(p.s3) AS s3,SUM(p.s4) AS s4, SUM(p.c3) AS c3,SUM(p.c4) AS c4 FROM paired p JOIN departments d ON d.dept_id=p.dept_id GROUP BY d.dept_id,d.dept_name) SELECT dept_name,c3,c4 FROM totals WHERE c4<c3 ORDER BY dept_id",
+    "expected_rows": [
+      [
+        "技术部",
+        51,
+        48
+      ],
+      [
+        "人力资源部",
+        56,
+        52
+      ]
+    ],
+    "category": "跨季度变化",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q70",
+    "question": "按员工编号升序，列出 2024Q4 客户数名次比 2024Q3 上升至少 8 位的员工姓名及两个季度名次。各季度名次按客户数降序、员工编号升序，从 1 开始。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') , ranked AS ( SELECT emp_id,emp_name,ROW_NUMBER() OVER(ORDER BY c3 DESC,emp_id) AS rank3, ROW_NUMBER() OVER(ORDER BY c4 DESC,emp_id) AS rank4 FROM paired) SELECT emp_name,rank3,rank4 FROM ranked WHERE rank3-rank4>=8 ORDER BY emp_id",
+    "expected_rows": [
+      [
+        "周涛",
+        18,
+        9
+      ],
+      [
+        "吴静",
+        15,
+        5
+      ],
+      [
+        "郑宇",
+        12,
+        1
+      ],
+      [
+        "马超",
+        20,
+        4
+      ]
+    ],
+    "category": "跨季度变化",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q71",
+    "question": "列出工资严格高于全公司平均工资的员工姓名和工资，按工资从高到低，同工资按员工编号升序。",
+    "reference_sql": "SELECT emp_name,salary FROM employees WHERE salary>(SELECT AVG(salary) FROM employees) ORDER BY salary DESC,emp_id",
+    "expected_rows": [
+      [
+        "唐磊",
+        34930
+      ],
+      [
+        "胡军",
+        32950
+      ],
+      [
+        "高悦",
+        32360
+      ],
+      [
+        "何斌",
+        30970
+      ],
+      [
+        "朱霞",
+        30380
+      ],
+      [
+        "罗成",
+        29790
+      ],
+      [
+        "周涛",
+        28990
+      ],
+      [
+        "冯雪",
+        28400
+      ],
+      [
+        "马超",
+        27810
+      ],
+      [
+        "林欣",
+        27220
+      ]
+    ],
+    "category": "子查询与集合条件",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q72",
+    "question": "按员工编号升序列出工资高于本部门平均工资至少 3000 的员工姓名和高出的金额（两位小数）。",
+    "reference_sql": "WITH means AS (SELECT dept_id,AVG(salary) AS avg_pay FROM employees GROUP BY dept_id) SELECT e.emp_name,ROUND(e.salary-m.avg_pay,2) FROM employees e JOIN means m ON m.dept_id=e.dept_id WHERE e.salary-m.avg_pay>=3000 ORDER BY e.emp_id",
+    "expected_rows": [
+      [
+        "赵敏",
+        3855.0
+      ],
+      [
+        "周涛",
+        3855.0
+      ],
+      [
+        "何斌",
+        3855.0
+      ],
+      [
+        "胡军",
+        3855.0
+      ],
+      [
+        "唐磊",
+        3855.0
+      ]
+    ],
+    "category": "子查询与集合条件",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q73",
+    "question": "按部门编号升序列出所有部门的名称、工资高于公司平均值的人数，包含人数为零的部门。",
+    "reference_sql": "SELECT d.dept_name,COUNT(e.emp_id) FROM departments d LEFT JOIN employees e ON e.dept_id=d.dept_id AND e.salary>(SELECT AVG(salary) FROM employees) GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        0
+      ],
+      [
+        "技术部",
+        1
+      ],
+      [
+        "市场部",
+        2
+      ],
+      [
+        "财务部",
+        3
+      ],
+      [
+        "人力资源部",
+        4
+      ]
+    ],
+    "category": "子查询与集合条件",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q74",
+    "question": "按员工编号升序列出从未在任何季度达到 15 位客户的员工姓名。",
+    "reference_sql": "SELECT e.emp_name FROM employees e WHERE NOT EXISTS (SELECT 1 FROM sales_performance s WHERE s.emp_id=e.emp_id AND s.client_count>=15) ORDER BY e.emp_id",
+    "expected_rows": [
+      [
+        "陈明"
+      ],
+      [
+        "李雷"
+      ],
+      [
+        "王芳"
+      ],
+      [
+        "周涛"
+      ],
+      [
+        "冯雪"
+      ],
+      [
+        "何斌"
+      ],
+      [
+        "朱霞"
+      ],
+      [
+        "胡军"
+      ],
+      [
+        "林欣"
+      ]
+    ],
+    "category": "子查询与集合条件",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q75",
+    "question": "按部门编号升序列出 2024Q4 至少有一名员工销售额超过 140000 的部门名称，每个部门只返回一次。",
+    "reference_sql": "SELECT d.dept_name FROM departments d WHERE EXISTS (SELECT 1 FROM employees e JOIN sales_performance s ON s.emp_id=e.emp_id WHERE e.dept_id=d.dept_id AND s.quarter='2024Q4' AND s.sales_amount>140000) ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "人力资源部"
+      ]
+    ],
+    "category": "子查询与集合条件",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q76",
+    "question": "按部门编号升序列出所有员工都在 2023 年之前入职的部门名称。如果没有符合条件的部门，返回空列表。",
+    "reference_sql": "SELECT d.dept_name FROM departments d WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id=d.dept_id AND e.hire_date>='2023-01-01') ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部"
+      ],
+      [
+        "财务部"
+      ]
+    ],
+    "category": "子查询与集合条件",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q77",
+    "question": "按编号升序列出没有 2025Q1 销售记录的部门名称，每个部门只返回一次。",
+    "reference_sql": "SELECT d.dept_name FROM departments d WHERE NOT EXISTS (SELECT 1 FROM employees e JOIN sales_performance s ON s.emp_id=e.emp_id WHERE e.dept_id=d.dept_id AND s.quarter='2025Q1') ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部"
+      ],
+      [
+        "技术部"
+      ],
+      [
+        "市场部"
+      ],
+      [
+        "财务部"
+      ],
+      [
+        "人力资源部"
+      ]
+    ],
+    "category": "子查询与集合条件",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q78",
+    "question": "按员工编号升序列出 2024Q4 客户数高于该季度部门经理客户数的非经理员工姓名和客户数。",
+    "reference_sql": "SELECT e.emp_name,s.client_count FROM employees e JOIN departments d ON d.dept_id=e.dept_id JOIN sales_performance s ON s.emp_id=e.emp_id AND s.quarter='2024Q4' JOIN sales_performance m ON m.emp_id=d.manager_id AND m.quarter=s.quarter WHERE e.emp_id<>d.manager_id AND s.client_count>m.client_count ORDER BY e.emp_id",
+    "expected_rows": [
+      [
+        "李雷",
+        9
+      ],
+      [
+        "王芳",
+        12
+      ],
+      [
+        "赵敏",
+        15
+      ],
+      [
+        "郑宇",
+        19
+      ],
+      [
+        "马超",
+        17
+      ],
+      [
+        "罗成",
+        15
+      ],
+      [
+        "高悦",
+        18
+      ]
+    ],
+    "category": "子查询与集合条件",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q79",
+    "question": "找出 2024Q4 销售总额高于各部门销售总额平均值的部门，列出名称和总额，按部门编号升序。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') , totals AS ( SELECT d.dept_id,d.dept_name,SUM(p.s3) AS s3,SUM(p.s4) AS s4, SUM(p.c3) AS c3,SUM(p.c4) AS c4 FROM paired p JOIN departments d ON d.dept_id=p.dept_id GROUP BY d.dept_id,d.dept_name) SELECT dept_name,s4 FROM totals WHERE s4>(SELECT AVG(s4) FROM totals) ORDER BY dept_id",
+    "expected_rows": [
+      [
+        "财务部",
+        526600
+      ],
+      [
+        "人力资源部",
+        599000
+      ]
+    ],
+    "category": "子查询与集合条件",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q80",
+    "question": "按员工编号升序列出 Q3 销售额高于 Q3 公司平均值、且 Q4 客户数高于 Q4 公司平均值的员工姓名以及这两项指标。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') SELECT emp_name,s3,c4 FROM paired WHERE s3>(SELECT AVG(s3) FROM paired) AND c4>(SELECT AVG(c4) FROM paired) ORDER BY emp_id",
+    "expected_rows": [
+      [
+        "郭琳",
+        108800,
+        14
+      ],
+      [
+        "马超",
+        112500,
+        17
+      ],
+      [
+        "罗成",
+        128400,
+        15
+      ],
+      [
+        "高悦",
+        132100,
+        18
+      ]
+    ],
+    "category": "子查询与集合条件",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q81",
+    "question": "按部门编号升序列出各部门名称和 2024Q4 销售额占全公司当季销售额的百分比，保留两位小数，不带百分号。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') , totals AS ( SELECT d.dept_id,d.dept_name,SUM(p.s3) AS s3,SUM(p.s4) AS s4, SUM(p.c3) AS c3,SUM(p.c4) AS c4 FROM paired p JOIN departments d ON d.dept_id=p.dept_id GROUP BY d.dept_id,d.dept_name) SELECT dept_name,ROUND(s4*100.0/(SELECT SUM(s4) FROM totals),2) FROM totals ORDER BY dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        13.62
+      ],
+      [
+        "技术部",
+        16.81
+      ],
+      [
+        "市场部",
+        20.0
+      ],
+      [
+        "财务部",
+        23.19
+      ],
+      [
+        "人力资源部",
+        26.38
+      ]
+    ],
+    "category": "比例、分布与派生指标",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q82",
+    "question": "按城市在 SQLite 中的默认排序升序，列出城市和员工人数占公司总人数的百分比（两位小数，不带百分号）。",
+    "reference_sql": "SELECT d.location,ROUND(COUNT(e.emp_id)*100.0/(SELECT COUNT(*) FROM employees),2) FROM departments d JOIN employees e ON e.dept_id=d.dept_id GROUP BY d.location ORDER BY d.location",
+    "expected_rows": [
+      [
+        "上海",
+        40.0
+      ],
+      [
+        "北京",
+        20.0
+      ],
+      [
+        "杭州",
+        20.0
+      ],
+      [
+        "深圳",
+        20.0
+      ]
+    ],
+    "category": "比例、分布与派生指标",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q83",
+    "question": "按部门编号升序列出各部门名称及经理两季度销售额占该部门两季度销售总额的百分比（两位小数，不带百分号）。",
+    "reference_sql": "SELECT d.dept_name,ROUND(100.0*SUM(CASE WHEN e.emp_id=d.manager_id THEN s.sales_amount ELSE 0 END)/SUM(s.sales_amount),2) FROM departments d JOIN employees e ON e.dept_id=d.dept_id JOIN sales_performance s ON s.emp_id=e.emp_id GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        22.92
+      ],
+      [
+        "技术部",
+        23.31
+      ],
+      [
+        "市场部",
+        23.58
+      ],
+      [
+        "财务部",
+        23.78
+      ],
+      [
+        "人力资源部",
+        23.93
+      ]
+    ],
+    "category": "比例、分布与派生指标",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q84",
+    "question": "按季度升序返回季度、每客户销售额（总销售额除以客户数合计，保留两位小数）。",
+    "reference_sql": "SELECT quarter,ROUND(SUM(sales_amount)*1.0/SUM(client_count),2) FROM sales_performance GROUP BY quarter ORDER BY quarter",
+    "expected_rows": [
+      [
+        "2024Q3",
+        8950.0
+      ],
+      [
+        "2024Q4",
+        9384.3
+      ]
+    ],
+    "category": "比例、分布与派生指标",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q85",
+    "question": "2024Q4 每客户销售额最高的员工是谁？返回姓名和每客户销售额（两位小数）。按未四舍五入的比值排名，并列选员工编号最小者。",
+    "reference_sql": "SELECT e.emp_name,ROUND(s.sales_amount*1.0/s.client_count,2) FROM employees e JOIN sales_performance s ON s.emp_id=e.emp_id WHERE s.quarter='2024Q4' AND s.client_count>0 ORDER BY s.sales_amount*1.0/s.client_count DESC,e.emp_id LIMIT 1",
+    "expected_rows": [
+      [
+        "唐磊",
+        22314.29
+      ]
+    ],
+    "category": "比例、分布与派生指标",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q86",
+    "question": "按部门编号升序列出部门名称及各部门 2024Q4 的每客户销售额（部门销售总额除以部门客户数合计，保留两位小数）。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') , totals AS ( SELECT d.dept_id,d.dept_name,SUM(p.s3) AS s3,SUM(p.s4) AS s4, SUM(p.c3) AS c3,SUM(p.c4) AS c4 FROM paired p JOIN departments d ON d.dept_id=p.dept_id GROUP BY d.dept_id,d.dept_name) SELECT dept_name,ROUND(s4*1.0/NULLIF(c4,0),2) FROM totals ORDER BY dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        7366.67
+      ],
+      [
+        "技术部",
+        7954.17
+      ],
+      [
+        "市场部",
+        8411.11
+      ],
+      [
+        "财务部",
+        11447.83
+      ],
+      [
+        "人力资源部",
+        11519.23
+      ]
+    ],
+    "category": "比例、分布与派生指标",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q87",
+    "question": "按员工编号升序列出 Q4 销售额相对 Q3 增长大于 15% 且 Q4 客户数不低于 Q3 的员工，返回姓名及增长百分比（两位小数，不带百分号）。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') SELECT emp_name,ROUND((s4-s3)*100.0/s3,2) FROM paired WHERE (s4-s3)*100>15*s3 AND c4>=c3 ORDER BY emp_id",
+    "expected_rows": [
+      [
+        "陈明",
+        16.04
+      ],
+      [
+        "李雷",
+        16.05
+      ],
+      [
+        "王芳",
+        16.06
+      ],
+      [
+        "赵敏",
+        16.07
+      ],
+      [
+        "张伟",
+        15.58
+      ],
+      [
+        "周涛",
+        15.66
+      ],
+      [
+        "吴静",
+        15.29
+      ],
+      [
+        "郑宇",
+        15.32
+      ],
+      [
+        "马超",
+        15.11
+      ],
+      [
+        "胡军",
+        15.18
+      ]
+    ],
+    "category": "比例、分布与派生指标",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q88",
+    "question": "只返回一行，给出公司工资的中位数和平均工资（均保留两位小数）。偶数人数的中位数取中间两项的平均。",
+    "reference_sql": "WITH ranked AS (SELECT salary,ROW_NUMBER() OVER(ORDER BY salary,emp_id) AS pos,COUNT(*) OVER() AS n FROM employees) SELECT ROUND(AVG(CASE WHEN pos IN ((n+1)/2,(n+2)/2) THEN salary END),2),ROUND(AVG(salary),2) FROM ranked",
+    "expected_rows": [
+      [
+        27115.0,
+        27115.0
+      ]
+    ],
+    "category": "比例、分布与派生指标",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q89",
+    "question": "对比各部门 2024Q4 人均销售额和公司同期人均销售额。只列高于公司人均的部门，返回部门名称及超出金额（两位小数），按部门编号升序。人均按当季有记录的不同员工数计算。",
+    "reference_sql": "WITH per_dept AS ( SELECT d.dept_id,d.dept_name,SUM(s.sales_amount)*1.0/COUNT(DISTINCT e.emp_id) AS value FROM departments d JOIN employees e ON e.dept_id=d.dept_id JOIN sales_performance s ON s.emp_id=e.emp_id WHERE s.quarter='2024Q4' GROUP BY d.dept_id,d.dept_name), overall AS (SELECT SUM(sales_amount)*1.0/COUNT(DISTINCT emp_id) AS value FROM sales_performance WHERE quarter='2024Q4') SELECT p.dept_name,ROUND(p.value-o.value,2) FROM per_dept p CROSS JOIN overall o WHERE p.value>o.value ORDER BY p.dept_id",
+    "expected_rows": [
+      [
+        "财务部",
+        18100.0
+      ],
+      [
+        "人力资源部",
+        36200.0
+      ]
+    ],
+    "category": "比例、分布与派生指标",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q90",
+    "question": "按部门编号升序返回部门名称及部门最高工资与最低工资的差额占部门平均工资的百分比（两位小数，不带百分号）。",
+    "reference_sql": "SELECT d.dept_name,ROUND((MAX(e.salary)-MIN(e.salary))*100.0/NULLIF(AVG(e.salary),0),2) FROM departments d JOIN employees e ON e.dept_id=d.dept_id GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        33.3
+      ],
+      [
+        "技术部",
+        30.67
+      ],
+      [
+        "市场部",
+        28.43
+      ],
+      [
+        "财务部",
+        26.5
+      ],
+      [
+        "人力资源部",
+        24.81
+      ]
+    ],
+    "category": "比例、分布与派生指标",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q91",
+    "question": "列出 2024Q3、2024Q4、2025Q1 三个季度的季度和销售额合计。没有记录的季度用 0，按季度升序。",
+    "reference_sql": "WITH quarters(quarter) AS (VALUES ('2024Q3'),('2024Q4'),('2025Q1')) SELECT q.quarter,COALESCE(SUM(s.sales_amount),0) FROM quarters q LEFT JOIN sales_performance s ON s.quarter=q.quarter GROUP BY q.quarter ORDER BY q.quarter",
+    "expected_rows": [
+      [
+        "2024Q3",
+        1969000
+      ],
+      [
+        "2024Q4",
+        2271000
+      ],
+      [
+        "2025Q1",
+        0
+      ]
+    ],
+    "category": "边界条件与综合分析",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q92",
+    "question": "按部门编号升序返回各部门在 2025Q1 的部门名称、销售记录数和每客户销售额。无记录时记录数为 0，每客户销售额为 null。",
+    "reference_sql": "SELECT d.dept_name,COUNT(s.record_id),ROUND(SUM(s.sales_amount)*1.0/NULLIF(SUM(s.client_count),0),2) FROM departments d LEFT JOIN employees e ON e.dept_id=d.dept_id LEFT JOIN sales_performance s ON s.emp_id=e.emp_id AND s.quarter='2025Q1' GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        0,
+        null
+      ],
+      [
+        "技术部",
+        0,
+        null
+      ],
+      [
+        "市场部",
+        0,
+        null
+      ],
+      [
+        "财务部",
+        0,
+        null
+      ],
+      [
+        "人力资源部",
+        0,
+        null
+      ]
+    ],
+    "category": "边界条件与综合分析",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q93",
+    "question": "按部门编号升序列出各部门名称、2024Q4 销售额最高的员工姓名、该员工销售额，以及此人是否为部门经理（是为 1，否为 0）。并列时选员工编号最小者。",
+    "reference_sql": "WITH leaders AS ( SELECT d.dept_id,d.dept_name,d.manager_id,e.emp_id,e.emp_name,s.sales_amount, ROW_NUMBER() OVER(PARTITION BY d.dept_id ORDER BY s.sales_amount DESC,e.emp_id) AS pos FROM departments d JOIN employees e ON e.dept_id=d.dept_id JOIN sales_performance s ON s.emp_id=e.emp_id AND s.quarter='2024Q4') SELECT dept_name,emp_name,sales_amount,CASE WHEN emp_id=manager_id THEN 1 ELSE 0 END FROM leaders WHERE pos=1 ORDER BY dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        "赵敏",
+        83800,
+        0
+      ],
+      [
+        "技术部",
+        "周涛",
+        101900,
+        0
+      ],
+      [
+        "市场部",
+        "何斌",
+        120000,
+        0
+      ],
+      [
+        "财务部",
+        "胡军",
+        138100,
+        0
+      ],
+      [
+        "人力资源部",
+        "唐磊",
+        156200,
+        0
+      ]
+    ],
+    "category": "边界条件与综合分析",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q94",
+    "question": "找出 2024Q4 销售额和客户数均高于本部门当季平均值的员工，返回部门名称、员工姓名、销售额和客户数，按部门编号、员工编号升序。",
+    "reference_sql": "WITH comparison AS ( SELECT e.dept_id,e.emp_id,e.emp_name,s.sales_amount,s.client_count, AVG(s.sales_amount) OVER(PARTITION BY e.dept_id) AS avg_sales, AVG(s.client_count) OVER(PARTITION BY e.dept_id) AS avg_clients FROM employees e JOIN sales_performance s ON s.emp_id=e.emp_id AND s.quarter='2024Q4') SELECT d.dept_name,c.emp_name,c.sales_amount,c.client_count FROM comparison c JOIN departments d ON d.dept_id=c.dept_id WHERE c.sales_amount>c.avg_sales AND c.client_count>c.avg_clients ORDER BY d.dept_id,c.emp_id",
+    "expected_rows": [
+      [
+        "销售部",
+        "王芳",
+        79500,
+        12
+      ],
+      [
+        "销售部",
+        "赵敏",
+        83800,
+        15
+      ],
+      [
+        "技术部",
+        "周涛",
+        101900,
+        13
+      ],
+      [
+        "人力资源部",
+        "高悦",
+        151900,
+        18
+      ]
+    ],
+    "category": "边界条件与综合分析",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q95",
+    "question": "按员工编号升序列出 Q3 与 Q4 每客户销售额均高于对应季度全公司每客户销售额的员工姓名，并给出这两季个人每客户销售额（两位小数）。公司指标以总销售额除以总客户数计算。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') , thresholds AS ( SELECT SUM(s3)*1.0/SUM(c3) AS avg3,SUM(s4)*1.0/SUM(c4) AS avg4 FROM paired) SELECT emp_name,ROUND(s3*1.0/c3,2),ROUND(s4*1.0/c4,2) FROM paired CROSS JOIN thresholds WHERE c3>0 AND c4>0 AND s3*1.0/c3>avg3 AND s4*1.0/c4>avg4 ORDER BY emp_id",
+    "expected_rows": [
+      [
+        "陈明",
+        12220.0,
+        11816.67
+      ],
+      [
+        "朱霞",
+        16600.0,
+        22300.0
+      ],
+      [
+        "胡军",
+        13322.22,
+        15344.44
+      ],
+      [
+        "林欣",
+        11336.36,
+        11941.67
+      ],
+      [
+        "罗成",
+        9876.92,
+        9840.0
+      ]
+    ],
+    "category": "边界条件与综合分析",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q96",
+    "question": "以员工 2024Q4 销售额除以工资作为比值，按从高到低选前三名，返回员工姓名、部门名称和比值（3 位小数）。排名使用未四舍五入的比值，并列按员工编号升序。",
+    "reference_sql": "SELECT e.emp_name,d.dept_name,ROUND(p.s4*1.0/p.salary,3) FROM ( SELECT e.emp_id,e.salary,s.sales_amount AS s4 FROM employees e JOIN sales_performance s ON s.emp_id=e.emp_id WHERE s.quarter='2024Q4' AND e.salary>0) p JOIN employees e ON e.emp_id=p.emp_id JOIN departments d ON d.dept_id=e.dept_id ORDER BY p.s4*1.0/p.salary DESC,e.emp_id LIMIT 3",
+    "expected_rows": [
+      [
+        "林欣",
+        "人力资源部",
+        5.265
+      ],
+      [
+        "郭琳",
+        "财务部",
+        4.96
+      ],
+      [
+        "罗成",
+        "人力资源部",
+        4.955
+      ]
+    ],
+    "category": "边界条件与综合分析",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q97",
+    "question": "按城市名的 SQLite 默认排序升序，返回城市、各城市员工的 Q3 销售总额、Q4 销售总额，以及 Q4 销售额增长但客户数下降的人数。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') SELECT d.location,SUM(p.s3),SUM(p.s4),SUM(CASE WHEN p.s4>p.s3 AND p.c4<p.c3 THEN 1 ELSE 0 END) FROM paired p JOIN departments d ON d.dept_id=p.dept_id GROUP BY d.location ORDER BY d.location",
+    "expected_rows": [
+      [
+        "上海",
+        660400,
+        763600,
+        2
+      ],
+      [
+        "北京",
+        330200,
+        381800,
+        2
+      ],
+      [
+        "杭州",
+        521000,
+        599000,
+        1
+      ],
+      [
+        "深圳",
+        457400,
+        526600,
+        2
+      ]
+    ],
+    "category": "边界条件与综合分析",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q98",
+    "question": "对每个部门比较本部门经理与其他员工在 2024Q4 的平均每客户销售额。返回部门名称、经理的销售额除以客户数、非经理销售额总和除以客户数总和，各保留两位小数，按部门编号升序。",
+    "reference_sql": "SELECT d.dept_name, ROUND(SUM(CASE WHEN e.emp_id=d.manager_id THEN s.sales_amount ELSE 0 END)*1.0/ NULLIF(SUM(CASE WHEN e.emp_id=d.manager_id THEN s.client_count ELSE 0 END),0),2), ROUND(SUM(CASE WHEN e.emp_id<>d.manager_id THEN s.sales_amount ELSE 0 END)*1.0/ NULLIF(SUM(CASE WHEN e.emp_id<>d.manager_id THEN s.client_count ELSE 0 END),0),2) FROM departments d JOIN employees e ON e.dept_id=d.dept_id JOIN sales_performance s ON s.emp_id=e.emp_id AND s.quarter='2024Q4' GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        11816.67,
+        6625.0
+      ],
+      [
+        "技术部",
+        4944.44,
+        9760.0
+      ],
+      [
+        "市场部",
+        6693.75,
+        9134.21
+      ],
+      [
+        "财务部",
+        8942.86,
+        12543.75
+      ],
+      [
+        "人力资源部",
+        11941.67,
+        11392.5
+      ]
+    ],
+    "category": "边界条件与综合分析",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q99",
+    "question": "找出 2024Q4 个人销售额占所在部门总额至少 27% 的员工，列出部门名称、员工姓名和占比百分数（两位小数，不带百分号）。按部门编号、员工编号升序，按未四舍五入的占比筛选。",
+    "reference_sql": "WITH shares AS ( SELECT e.dept_id,e.emp_id,e.emp_name,s.sales_amount, SUM(s.sales_amount) OVER(PARTITION BY e.dept_id) AS total FROM employees e JOIN sales_performance s ON s.emp_id=e.emp_id AND s.quarter='2024Q4') SELECT d.dept_name,a.emp_name,ROUND(a.sales_amount*100.0/a.total,2) FROM shares a JOIN departments d ON d.dept_id=a.dept_id WHERE a.sales_amount*100>=27*a.total ORDER BY d.dept_id,a.emp_id",
+    "expected_rows": [
+      [
+        "销售部",
+        "赵敏",
+        27.08
+      ]
+    ],
+    "category": "边界条件与综合分析",
+    "difficulty": "困难"
+  },
+  {
+    "id": "Q100",
+    "question": "按部门编号升序返回各部门名称、工资高于本部门平均值且 Q4 销售额也高于本部门当季平均值的员工数，以及该部门员工总数。人数为零的部门也要保留。",
+    "reference_sql": "WITH paired AS ( SELECT e.emp_id,e.emp_name,e.dept_id,e.salary, a.sales_amount AS s3,b.sales_amount AS s4, a.client_count AS c3,b.client_count AS c4 FROM employees e JOIN sales_performance a ON a.emp_id=e.emp_id AND a.quarter='2024Q3' JOIN sales_performance b ON b.emp_id=e.emp_id AND b.quarter='2024Q4') , metrics AS ( SELECT p.*,AVG(salary) OVER(PARTITION BY dept_id) AS avg_pay, AVG(s4) OVER(PARTITION BY dept_id) AS avg_sales FROM paired p) SELECT d.dept_name,SUM(CASE WHEN m.salary>m.avg_pay AND m.s4>m.avg_sales THEN 1 ELSE 0 END), COUNT(e.emp_id) FROM departments d LEFT JOIN employees e ON e.dept_id=d.dept_id LEFT JOIN metrics m ON m.emp_id=e.emp_id GROUP BY d.dept_id,d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        2,
+        4
+      ],
+      [
+        "技术部",
+        2,
+        4
+      ],
+      [
+        "市场部",
+        2,
+        4
+      ],
+      [
+        "财务部",
+        2,
+        4
+      ],
+      [
+        "人力资源部",
+        2,
+        4
+      ]
+    ],
+    "category": "边界条件与综合分析",
+    "difficulty": "困难"
   }
 ]

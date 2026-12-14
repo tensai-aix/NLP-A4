@@ -87,6 +87,31 @@ class FaultTests(unittest.TestCase):
         self.assertEqual(json.loads(feedback)["error_type"], "invalid_args")
         self.assertTrue(execute_call(tool, call, fault_controller=controller)[1])
 
+    def test_unknown_column_keeps_original_sql_and_triggers_once(self):
+        """验证 SQLite 给出真实字段错误，尾分号和注释不影响注入。"""
+        controller = FaultController(FaultPlan("unknown_column_once", 2))
+        tool = SQLQueryExecutor(DB)
+        args = {"sql": "WITH sample AS (SELECT 'a;b' AS label) SELECT label FROM sample; -- note ;"}
+        call = {"id": "test", "function": {"name": tool.schema["name"], "arguments": json.dumps(args)}}
+        self.assertTrue(execute_call(tool, call, fault_controller=controller)[1])
+
+        trace = {}
+        feedback, ok = execute_call(tool, call, fault_controller=controller, trace=trace)
+        result = json.loads(feedback)
+        self.assertFalse(ok)
+        self.assertEqual(result["error_type"], "unknown_column")
+        self.assertFalse(result["retryable"])
+        self.assertEqual(trace["proposed_args"], args)
+        self.assertEqual(trace["fault_kind"], "unknown_column_once")
+        self.assertEqual(result["attempted_args"], trace["actual_args"])
+        self.assertIn("SELECT 'a;b'", trace["actual_args"]["sql"])
+        self.assertIn("no such column", result["detail"])
+        event, = controller.snapshot()["events"]
+        self.assertEqual(event["eligible_index"], 2)
+        self.assertEqual(event["proposed_args"], args)
+        self.assertEqual(event["actual_args"], trace["actual_args"])
+        self.assertTrue(execute_call(tool, call, fault_controller=controller)[1])
+
     def test_repeated_agent_runs_isolate_state(self):
         tool = SQLQueryExecutor(DB)
         agent = MinimalAgent(DemoModel(), tool, fault_plan=FaultPlan("invalid_args_once", 2))
