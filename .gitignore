@@ -15,3 +15,5 @@ data/.legacy-test-temp/
 /runs/eval_*.jsonl
 /runs/summary_*.csv
 /runs/summary_*.json
+
+/runs/v2/

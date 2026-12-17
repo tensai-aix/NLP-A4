@@ -298,7 +298,9 @@ def strip_literals_and_comments(sql: str) -> str:
 
 def fingerprint(sql: str) -> str:
     """SQL 语义指纹：统一大小写与空白，用于统计「重复查询」副作用。"""
-    return re.sub(r"\s+", " ", sql.strip().rstrip(";").strip()).lower()
+    # 仅折叠引号外的文本，避免误合并不同字符串值。
+    parts = re.split(r"""('(?:''|[^'])*'|"(?:""|[^"])*"|\x60[^\x60]*\x60|\[[^\]]*\])""", sql.strip().rstrip(";").strip())
+    return "".join(part if i % 2 else re.sub(r"\s+", " ", part).lower() for i, part in enumerate(parts))
 
 
 def jsonable(value: Any) -> Any:
@@ -441,7 +443,7 @@ class SQLQueryExecutor:
         except Exception as exc:  # 兜底：任何未预料异常也要留痕，不能让 Agent 崩掉
             result = self._error("tool_error", f"{type(exc).__name__}: {exc}",
                                  "工具内部异常，请把这条日志交给 Harness 复盘。")
-        return self._finalize(result, sql, started, fault_injected)
+        return self._finalize(result, sql, started, fault_injected, executed=True)
 
     def call(self, args: Any, verbose: bool = True) -> dict[str, Any]:
         """MCP tools/call 风格入口：直接返回可回灌给模型的字典。"""
@@ -649,7 +651,8 @@ class SQLQueryExecutor:
             hint = ("你可能想查 " + guess[0] + "。" if guess else "请改用下列可用表名。")
             return self._error("unknown_table", detail, hint,
                                available_tables=tables, available_columns=columns)
-        if "no such column" in low or "ambiguous column" in low:
+        if ("no such column" in low or "ambiguous column" in low
+                or ("cannot join using column" in low and "column not present" in low)):
             return self._error("unknown_column", detail,
                                "字段名写错或有歧义，请对照可用字段；联表时建议加表别名。",
                                available_tables=tables, available_columns=columns)
@@ -694,7 +697,7 @@ class SQLQueryExecutor:
         )
 
     def _finalize(self, result: ToolResult, sql: str | None,
-                  started: float, fault_injected: str | None) -> ToolResult:
+                  started: float, fault_injected: str | None, *, executed: bool = False) -> ToolResult:
         """统一记账：指标 + 事件日志。方案 5.2 的 steps / 7.3 的 side_effects 都从这里出。"""
         elapsed = (time.monotonic() - started) * 1000
         result.elapsed_ms = round(elapsed, 2)
@@ -717,7 +720,7 @@ class SQLQueryExecutor:
             self.stats["timeout_count"] += 1
 
         self.events.append({
-            "step_num": self._call_index,
+            "step_num": self._call_index, "executed": executed,
             "action": "tool_call",
             "tool_name": MCP_TOOL_DEFINITION["name"],
             "args": {"sql": sql},

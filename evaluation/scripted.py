@@ -42,7 +42,7 @@ class ScriptedModel:
                 feedback = json.loads(last_tool.get("content", ""))
             except (ValueError, TypeError):
                 feedback = {}
-            if feedback.get("status") == "ok":
+            if isinstance(feedback, dict) and feedback.get("status") == "ok":
                 rows = (feedback.get("data") or {}).get("rows", [])
                 return {"content": json.dumps({"rows": rows}, ensure_ascii=False)}
 

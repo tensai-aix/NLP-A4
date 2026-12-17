@@ -62,6 +62,10 @@ class ModelRequestError(RuntimeError):
     """模型服务请求失败，或返回的响应不符合接口格式。"""
 
 
+class BillingUnavailable(RuntimeError):
+    """批次额度不足时退出，避免把接口拒绝计为答错。"""
+
+
 class ChatModel:
     def __init__(self):
         """读取密钥和接口配置，默认连接 DeepSeek 官方接口。"""
@@ -103,12 +107,17 @@ class ChatModel:
             headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"},
         )
         self.usage["calls"] += 1
+        if getattr(self, "before_request", None):
+            self.before_request()
         self.usage["missing_usage_calls"] += 1
         self.usage["missing_cache_usage_calls"] += 1
         try:
             with urlopen(request, timeout=30) as response:
                 payload = json.load(response)
         except HTTPError as exc:
+            if exc.code == 402 and getattr(self, "batch_stop", None) is not None:
+                self.batch_stop.set()
+                raise BillingUnavailable("模型接口返回 HTTP 402") from exc
             raise ModelRequestError(f"模型接口返回 HTTP {exc.code}") from exc
         except (URLError, TimeoutError) as exc:
             raise ModelRequestError("模型接口连接失败或超时。") from exc

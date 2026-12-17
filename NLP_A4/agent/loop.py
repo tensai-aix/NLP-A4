@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from sql_query_executor import SQLQueryExecutor, openai_tool_schema
 
-from .faults import FaultController, FaultPlan
+from .faults import FaultController, FaultPlan, fault_sequence
 from .journal import append_records
 from .model import ModelRequestError
 from .prompts import system_prompt
@@ -51,7 +51,7 @@ class MinimalAgent:
         self, model: Callable, tool: SQLQueryExecutor, max_turns: int = 5,
         *, fault_plan: FaultPlan | None = None, strategy: str = "typed",
         max_tool_calls: int = 4, log_path: Path | None = None,
-        max_retries: int = 1, max_repairs: int = 1,
+        max_retries: int = 1, max_repairs: int = 1, local_retry: bool = True, feedback: str = "structured",
     ):
         """保存模型、执行器、恢复配置和可选的日志路径。"""
         if max_turns < 1:
@@ -59,6 +59,10 @@ class MinimalAgent:
         if max_tool_calls < 1:
             raise ValueError("max_tool_calls must be positive")
         RecoveryPolicy(strategy, max_retries=max_retries, max_repairs=max_repairs)
+        if feedback not in ("structured", "plain"):
+            raise ValueError("反馈格式无效")
+        self.local_retry = local_retry
+        self.feedback = feedback
         self.model = model
         self.tool = tool
         self.max_turns = max_turns
@@ -149,7 +153,7 @@ class MinimalAgent:
         steps = []
         model_steps = []
         message_cursor = 0
-        policy = RecoveryPolicy(self.strategy, max_retries=self.max_retries, max_repairs=self.max_repairs)
+        policy = RecoveryPolicy(self.strategy, max_retries=self.max_retries, max_repairs=self.max_repairs, local_retry=self.local_retry)
 
         def finish(status, answer, turns):
             """汇总答案、执行轨迹和本次运行的工具统计。"""
@@ -163,6 +167,7 @@ class MinimalAgent:
         for turn in range(1, self.max_turns + 1):
             model_step = {
                 "turn": turn,
+                "messages": deepcopy(messages),
                 "tool_messages": deepcopy([m for m in messages[message_cursor:] if m["role"] == "tool"]),
                 "started_at": datetime.now(timezone.utc).isoformat(),
             }
@@ -179,7 +184,8 @@ class MinimalAgent:
                 # 模型接口故障独立记录，保留此前的工具尝试和故障快照。
                 model_step["error"] = str(exc)
                 return finish("model_error", str(exc), turn)
-            model_step["reply"] = deepcopy(reply)
+            reply = deepcopy(reply)
+            model_step["reply"] = reply
             calls = reply.get("tool_calls") or []
             content = reply.get("content")
             if not calls:
@@ -189,21 +195,29 @@ class MinimalAgent:
                 messages.append({"role": "user", "content": "请先成功执行查询，再用结果回答。"})
                 continue
 
+            if controller and controller.plan.kind.startswith("model_"):
+                model_step["before_simulation"] = deepcopy(reply)
+                # 同一条错误调用供各策略使用，不向模型泄露原始 SQL 或并行备选调用。
+                if controller.trigger_count < len(fault_sequence(controller.plan.kind)):
+                    calls = calls[:1]
+                reply["tool_calls"] = calls
+                content = reply["content"] = None
             messages.append({"role": "assistant", "content": content, "tool_calls": calls})
             for index, call in enumerate(calls):
                 previous = None
+                source = "model"
                 while True:
                     if len(steps) >= self.max_tool_calls:
                         return finish("tool_limit", "达到工具尝试上限，未取得最终答案。", turn)
                     step = {
                         "turn": turn, "call_id": call["id"], "attempt": len(steps) + 1,
-                        "source": "model" if previous is None else "retry",
+                        "source": source,
                         "started_at": datetime.now(timezone.utc).isoformat(),
                     }
                     started = perf_counter()
                     feedback, ok = execute_call(
                         self.tool, call, fault_controller=controller,
-                        trace=step, previous_attempt=previous,
+                        trace=step, previous_attempt=previous, resend=source == "resend",
                     )
                     step["finished_at"] = datetime.now(timezone.utc).isoformat()
                     step["elapsed_ms"] = round((perf_counter() - started) * 1000, 2)
@@ -216,9 +230,10 @@ class MinimalAgent:
                     })
                     # 较早的成功不能让本次未恢复的错误被当作已完成。
                     has_result = ok
-                    if action != "retry_same":
+                    if action not in ("retry_same", "resend_original"):
                         break
-                    previous = step
+                    source = "retry" if action == "retry_same" else "resend"
+                    previous = step if source == "retry" else None
 
                 if action == "stop":
                     kind = error.get("error_type")
@@ -226,6 +241,8 @@ class MinimalAgent:
                         return finish("tool_limit", "达到工具尝试上限，未取得最终答案。", turn)
                     return finish("recovery_stopped", f"查询未能恢复：{kind}。", turn)
 
+                if not ok and self.feedback == "plain":
+                    feedback = str(error.get("detail") or error["error_type"])
                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": feedback})
                 if action == "ask_model":
                     # 暂停同轮剩余查询，并回填每个调用 ID，让模型先处理当前错误。

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import math
+
+from NLP_A4.agent.faults import fault_sequence
 from typing import Any
 
 # 答案格式后缀：与主循环 live 测试一致，要求模型只输出 JSON。
@@ -46,8 +48,16 @@ def _rows_equal(actual: Any, expected: Any, abs_tol: float = 1e-6) -> bool:
     return True
 
 
+def _unique_keys(pairs):
+    """拒绝同一对象中的重复键，防止最后一个值覆盖前文。"""
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("JSON 有重复键")
+    return obj
+
+
 def _extract_rows(answer: str) -> list | None:
-    """从答案文本中解析 rows。容忍外层 ```json 代码块。"""
+    """严格解析只含 rows 的 JSON，不允许代码围栏和重名键。"""
     if not isinstance(answer, str):
         return None
     text = answer.strip()
@@ -56,10 +66,10 @@ def _extract_rows(answer: str) -> list | None:
         if text.lower().startswith("json"):
             text = text[4:].strip()
     try:
-        payload = json.loads(text)
+        payload = json.loads(text, object_pairs_hook=_unique_keys)
     except (ValueError, TypeError):
         return None
-    rows = payload.get("rows") if isinstance(payload, dict) else None
+    rows = payload.get("rows") if isinstance(payload, dict) and set(payload) == {"rows"} else None
     if not isinstance(rows, list) or not all(isinstance(row, list) for row in rows):
         return None
     return rows
@@ -101,15 +111,21 @@ def judge_recovery(fault: str, faults_snapshot: dict | None, graded: dict, resul
     if fault == "clean":
         return {"applicable": False, "injected": False, "triggered": False,
                 "tool_recovered": None, "evidence_recovered": None, "recovered": None}
-    # 例如，自定义的“未知字段”恰好存在时，注入发生了但并未造成故障。
-    fault_steps = [index for index, step in enumerate(steps)
-                   if step.get("fault_kind") == fault and step.get("error_type")]
-    triggered = injected and bool(fault_steps)
-    later_steps = steps[fault_steps[-1] + 1:] if triggered else []
+    expected = fault_sequence(fault)
+    indices = [n for n, step in enumerate(steps) if step.get("fault_kind") == fault]
+    actual = [steps[n].get("error_type") for n in indices]
+    planned = [expected[min(i, len(expected)-1)] for i in range(len(actual))]
+    mismatch = any(a != b for a, b in zip(actual, planned))
+    # 提前停止的连续故障仍计入失败分母，另列是否完整经历序列。
+    triggered = injected and bool(indices) and not mismatch
+    complete = triggered and len(actual) >= len(expected)
+    later_steps = steps[indices[-1]+1:] if complete else []
     tool_recovered = any(step.get("action") == "accept" for step in later_steps)
     evidence_recovered = any(step.get("rows_match_expected") is True for step in later_steps)
     recovered = bool(tool_recovered and result_status == "ok" and graded.get("correct"))
     return {"applicable": True, "injected": injected, "triggered": triggered,
+            "expected_errors": list(expected), "actual_errors": actual, "type_mismatch": mismatch,
+            "sequence_complete": complete,
             "tool_recovered": tool_recovered, "evidence_recovered": evidence_recovered, "recovered": recovered}
 
 

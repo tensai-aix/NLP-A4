@@ -21,7 +21,7 @@ def compact_record(record: dict) -> dict:
 
     entry = {"schema_version": 5, **_select(record, (
         "run_id", "trial_id", "repeat", "mode", "question_id", "question", "strategy", "model_snapshot",
-        "evaluation_config", *TIME_FIELDS,
+        "evaluation_config", "schedule_index", "semantic", "effects", *TIME_FIELDS,
     ))}
     entry["source"] = record.get("source") or ("evaluation" if "grade" in record else "qa")
     if "finished_at" not in entry and "timestamp" in record:
@@ -44,12 +44,12 @@ def compact_record(record: dict) -> dict:
             fault["triggered"] = triggered
             if injected != triggered:
                 fault["injected"] = injected
-            fault.update(_select(recovery, ("tool_recovered", "evidence_recovered", "recovered")))
+            fault.update(_select(recovery, ("tool_recovered", "evidence_recovered", "recovered", "expected_errors", "actual_errors", "type_mismatch", "sequence_complete")))
 
     steps = []
     for step in record.get("steps", []):
         item = _select(step, (
-            "turn", "attempt", "source", "actual_args", "action", "error_type", "rows_match_expected", *TIME_FIELDS,
+            "turn", "attempt", "source", "actual_args", "action", "error_type", "executed", "expected_error", "origin", "rows_match_expected", *TIME_FIELDS,
         ))
         if step.get("fault_kind"):
             item["fault_kind"] = step["fault_kind"]

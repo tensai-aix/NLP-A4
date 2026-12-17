@@ -17,6 +17,9 @@ import csv
 import json
 import math
 import re
+import random
+import subprocess
+import platform
 import sys
 import uuid
 from collections import Counter, defaultdict
@@ -24,7 +27,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
-from threading import Event
+from threading import Event, Lock
+from time import monotonic, sleep
 from urllib.parse import urlsplit
 
 # 允许从项目根目录以脚本方式运行时导入本地包。
@@ -32,11 +36,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from evaluation.audit import archive, compare_sql, effects
+from NLP_A4.agent.model import BillingUnavailable
+from NLP_A4.agent.prompts import system_prompt
 from NLP_A4.agent.faults import FAULT_KINDS, FaultPlan
 from NLP_A4.agent.journal import DEFAULT_LOG_PATH, append_records
 from NLP_A4.agent.loop import MinimalAgent
 from NLP_A4.agent.recovery import RECOVERY_STRATEGIES
-from sql_query_executor import SQLQueryExecutor
+from sql_query_executor import SQLQueryExecutor, openai_tool_schema
 
 try:  # 作为包导入（测试）：from evaluation import run
     from .checkpoint import Checkpoint, unpublished_records
@@ -73,12 +80,16 @@ def run_trial(
     max_turns: int, max_tool_calls: int, run_id: str, fault_target_call: int = 1,
     db_path: Path | None = None, fault_plan: FaultPlan | None = None,
     max_retries: int = 1, max_repairs: int = 1, first_call: dict | None = None,
+    variant_db=None, local_retry=True, feedback="structured", pacer=None,
 ) -> dict:
     """跑一个 trial 并返回一条完整日志记录（含判分、用量、steps、故障快照）。"""
     executor = SQLQueryExecutor(db_path or DB_PATH)
     db_hash_before = executor.db_sha256()
 
     model = make_model(mode, case) if mode == "scripted" else make_model(mode)
+    if mode == "live" and pacer is not None:
+        model.before_request = pacer
+        model.batch_stop = getattr(pacer, "stop", None)
     if first_call is not None:
         model = PairedModel(model, first_call)
     plan = fault_plan if fault_plan is not None else FaultPlan(fault, fault_target_call)
@@ -91,7 +102,7 @@ def run_trial(
         strategy=strategy,
         max_tool_calls=max_tool_calls,
         max_retries=max_retries,
-        max_repairs=max_repairs,
+        max_repairs=max_repairs, local_retry=local_retry, feedback=feedback,
     )
     question = case["question"] + ANSWER_FORMAT_SUFFIX
     result = agent.run(question)
@@ -101,6 +112,9 @@ def run_trial(
     recovery = judge_recovery(fault, result.faults, graded, result.status, steps=result.steps)
     db_hash_after = executor.db_sha256()
     record = agent.build_record(case["question"], result, mode=mode, source="evaluation", run_id=run_id)
+    record["effects"] = effects(result.steps)
+    if variant_db is not None:
+        record["semantic"] = compare_sql(result.steps, variant_db, case["expected_variant_rows"])
     if first_call is not None:
         record["paired_first_call"] = {
             key: first_call[key] for key in ("initial_status", "response_sha256", "elapsed_ms") if key in first_call
@@ -144,6 +158,14 @@ def estimate_cost(usage: dict, *, live: bool, price_in, price_out, price_in_cach
     return (input_cost + usage["completion_tokens"] * price_out) / 1e6
 
 
+def collect_effects(rows):
+    """汇总一组试验的各类工具副作用。"""
+    counts = Counter()
+    for row in rows:
+        counts.update(row.get("effects", {}))
+    return dict(counts)
+
+
 def summarize(records: list[dict], *, price_in: float | None, price_out: float | None,
               price_in_cache_hit: float | None = None) -> list[dict]:
     """按故障、策略和恢复上限分组，统计正确率、恢复、耗时与用量。"""
@@ -165,6 +187,9 @@ def summarize(records: list[dict], *, price_in: float | None, price_out: float |
         n_recovered = sum(1 for r in triggered_rows if r["recovery"].get("recovered"))
 
         usage = collect_usage(r["usage"] for r in rows)
+        recovery_usage = collect_usage(r["usage"] for r in triggered_rows)
+        recovery_cost = estimate_cost(recovery_usage, live=all(r["mode"] == "live" for r in rows),
+                                      price_in=price_in, price_out=price_out, price_in_cache_hit=price_in_cache_hit)
         durations = [r["elapsed_ms"] + r.get("paired_first_call", {}).get("elapsed_ms", 0)
                      for r in rows if r.get("elapsed_ms") is not None]
         cost = estimate_cost(usage, live=all(r["mode"] == "live" for r in rows),
@@ -178,8 +203,8 @@ def summarize(records: list[dict], *, price_in: float | None, price_out: float |
         summaries.append({
             "fault": fault,
             "strategy": strategy,
-            "max_retries": max_retries if strategy == "bounded" else None,
-            "max_repairs": max_repairs if strategy == "bounded" else None,
+            "max_retries": max_retries if strategy.startswith("bounded") else None,
+            "max_repairs": max_repairs if strategy.startswith("bounded") else None,
             "trials": n,
             "started_at": min((r["started_at"] for r in rows if r.get("started_at")), default=None),
             "finished_at": max((r["finished_at"] for r in rows if r.get("finished_at")), default=None),
@@ -191,10 +216,20 @@ def summarize(records: list[dict], *, price_in: float | None, price_out: float |
             "invalid_format": n_invalid,
             "not_ok": n_not_ok,
             "model_errors": sum(1 for r in rows if r["result"]["status"] == "model_error"),
+            "type_mismatches": sum(bool(r["recovery"].get("type_mismatch")) for r in rows),
+            "incomplete_sequences": sum(not r["recovery"].get("sequence_complete", True) for r in triggered_rows),
+            "dual_db_correct": sum(r["semantic"]["matched"] and r["grade"]["correct"] for r in rows)
+                               if "semantic" in rows[0] else None,
+            "effects": collect_effects(rows),
             "fault_injected_trials": sum(1 for r in rows if r["recovery"].get("injected")),
             "fault_triggered_trials": n_triggered,
             "recovery_rate": round(n_recovered / n_triggered, 4) if n_triggered else None,
             "recovery_denominator": n_triggered,
+            "recovered": n_recovered,
+            "tokens_per_recovery": round(recovery_usage["total_tokens"] / n_recovered, 2)
+                                   if n_recovered and not recovery_usage["missing_usage_calls"] else None,
+            "cost_per_recovery_cny": round(recovery_cost / n_recovered, 6)
+                                     if recovery_cost is not None and n_recovered else None,
             "tool_recovery_rate": round(sum(r["recovery"].get("tool_recovered", False) for r in triggered_rows)
                                         / n_triggered, 4) if n_triggered else None,
             "evidence_recovery_rate": round(sum(r["recovery"].get("evidence_recovered", False) for r in triggered_rows)
@@ -255,8 +290,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="scripted=离线替身（不花钱）；live=真实 DeepSeek（消耗额度）")
     p.add_argument("--bank", type=Path, default=BANK_PATH, help="题库 JSON 路径")
     p.add_argument("--db", type=Path, default=DB_PATH, help="SQLite 数据库路径")
-    p.add_argument("--strategies", default=",".join(STRATEGIES),
-                   help="逗号分隔，默认 retry,typed,bounded")
+    p.add_argument("--strategies", default="retry,typed,bounded",
+                   help="逗号分隔，默认 retry,typed,bounded，可加 resend")
     p.add_argument("--faults", default=",".join(MAIN_FAULTS),
                    help="逗号分隔，默认 clean,timeout_once,rate_limit_once,invalid_args_once")
     p.add_argument("--limit", type=int, default=0, help="只取前 N 道题（0=全部），冒烟用")
@@ -273,6 +308,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--paired-first-call", action="store_true", help="同题同轮重放首轮模型响应")
     p.add_argument("--repeat", type=int, default=1, help="所选题目重复运行次数")
     p.add_argument("--workers", type=int, default=1, help="并行运行的题目轮次数")
+    p.add_argument("--retry-limits", help="分别扫描 bounded 重试上限，例如 0,1,2,3")
+    p.add_argument("--paired-controls", action="store_true",
+                   help="同一首轮追加 bounded_model、bounded_plain 两种单变量消融")
+    p.add_argument("--transient-mode", choices=("local", "model"), default="local",
+                   help="仅切换 bounded 对瞬时错误的动作，仍占用同样的重试额度")
+    p.add_argument("--feedback", choices=("structured", "plain"), default="structured")
+    p.add_argument("--variant-db", type=Path, help="在第二库离线校验同一条 SQL")
+    p.add_argument("--schedule-seed", type=int, help="随机化题目与组内顺序，和模型采样无关")
+    p.add_argument("--request-interval", type=float, default=0.0, help="同一进程中两次真实模型请求之间的最短秒数")
+    p.add_argument("--archive-dir", type=Path, help="每批额外保存压缩轨迹、精简日志与汇总")
     p.add_argument("--price-in", type=float, help="输入单价，有缓存单价时表示未命中价格：元/百万 token")
     p.add_argument("--price-in-cache-hit", type=float, help="缓存命中输入单价：元/百万 token")
     p.add_argument("--price-out", type=float, help="输出单价：元/百万 token")
@@ -292,13 +337,18 @@ def describe_experiment(args, bank: list[dict], plans: dict, variants: list[tupl
         client = make_model(args.mode)
         model = {"name": client.model, "temperature": client.temperature, "host": urlsplit(client.url).hostname,
                  "endpoint_sha256": sha256(client.url.encode()).hexdigest()}
+    prompt = system_prompt(SQLQueryExecutor(args.db).schema_context())
     return {
+        "prompt_sha256": sha256(prompt.encode()).hexdigest(), "tool_definition": openai_tool_schema(),
+        "request_interval": args.request_interval, "schedule_seed": args.schedule_seed, "feedback": args.feedback, "transient_mode": args.transient_mode,
+        "variant_sha256": SQLQueryExecutor(args.variant_db).db_sha256() if args.variant_db else None,
         "mode": args.mode, "model": model, "code_sha256": sha256(json.dumps(code).encode()).hexdigest(),
         "bank_sha256": sha256(args.bank.read_bytes()).hexdigest(),
         "db_sha256": SQLQueryExecutor(args.db).db_sha256(),
         "question_ids": [case["id"] for case in bank],
         "faults": [{"kind": plan.kind, "target_call": plan.target_call, "config": plan.config} for plan in plans.values()],
-        "variants": [{"strategy": strategy, "max_repairs": limit} for strategy, limit in variants],
+        "variants": [{"strategy": strategy, "max_repairs": limit, "max_retries": retries}
+                     for strategy, limit, retries in variants],
         "max_turns": args.max_turns, "max_tool_calls": args.max_tool_calls,
         "max_retries": args.max_retries, "repeat": args.repeat, "paired_first_call": args.paired_first_call,
         "prices": prices,
@@ -313,20 +363,28 @@ def run_unit(key: str, case: dict, repeat: int, *, args, plans: dict, variants: 
     first_call = None
     if args.paired_first_call:
         model = make_model(args.mode, case) if args.mode == "scripted" else make_model(args.mode)
+        if args.mode == "live":
+            model.before_request = args.pacer
+            model.batch_stop = args.pacer.stop
         first_call = capture_first_call(model, SQLQueryExecutor(args.db), case["question"] + ANSWER_FORMAT_SUFFIX)
     records = []
-    for fault, plan in plans.items():
-        for strategy, repairs in variants:
-            if stop.is_set():
-                return None
-            row = run_trial(
-                case=case, strategy=strategy, fault=fault, mode=args.mode,
-                max_turns=args.max_turns, max_tool_calls=args.max_tool_calls,
-                run_id=run_id, db_path=args.db, fault_plan=plan,
-                max_retries=args.max_retries, max_repairs=repairs, first_call=first_call,
-            )
-            row.update(trial_id=f"{key}:{fault}:{strategy}:{repairs}", repeat=repeat, evaluation_config=config_sha)
-            records.append(row)
+    jobs = [(f, v) for f in plans for v in variants]
+    if args.schedule_seed is not None:
+        random.Random(f"{args.schedule_seed}:{key}").shuffle(jobs)
+    for index, (fault, (strategy, repairs, retries)) in enumerate(jobs):
+        plan = plans[fault]
+        if stop.is_set():
+            return None
+        row = run_trial(
+            case=case, strategy=strategy.split("_")[0], fault=fault, mode=args.mode,
+            max_turns=args.max_turns, max_tool_calls=args.max_tool_calls,
+            run_id=run_id, db_path=args.db, fault_plan=plan,
+            max_retries=retries, max_repairs=repairs, first_call=first_call,
+            variant_db=args.variant_db, pacer=args.pacer, local_retry=args.transient_mode == "local" and strategy != "bounded_model",
+            feedback="plain" if strategy == "bounded_plain" else args.feedback,
+        )
+        row.update(strategy=strategy, trial_id=f"{key}:{fault}:{strategy}:{repairs}:{retries}", repeat=repeat, schedule_index=index, evaluation_config=config_sha)
+        records.append(row)
     return {"key": key, "records": records, "shared_usage": first_call["usage"] if first_call else {}}
 
 
@@ -336,6 +394,8 @@ def run_pending(checkpoint: Checkpoint, tasks: list, evaluate, workers: int, sto
 
     def save_completed(unit):
         """保存一次完成的对照，并更新可见进度。"""
+        if unit is None:
+            return
         checkpoint.save(unit)
         print(f"[{len(checkpoint.units)}/{len(tasks)}] {unit['key']} 完成 {len(unit['records'])} 个试验", flush=True)
 
@@ -350,7 +410,7 @@ def run_pending(checkpoint: Checkpoint, tasks: list, evaluate, workers: int, sto
             futures.append(pool.submit(evaluate, *task))
         for future in as_completed(futures):
             save_completed(future.result())
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, BillingUnavailable):
         stop.set()
         pool.shutdown(cancel_futures=True)
         for future in futures:
@@ -370,23 +430,27 @@ def compare_pairs(summaries: list[dict], records: list[dict], baseline: tuple) -
     for signal in records:
         if signal["paired_first_call"]["initial_status"] == "valid":
             strategy = signal["strategy"]
-            variant = strategy, signal["budget"]["max_repairs"] if strategy == "bounded" else None
-            matched[(signal["fault"], *variant)][(signal["question_id"], signal["repeat"])] = signal["grade"]["correct"]
-    baseline_strategy, baseline_cap = baseline
-    baseline = baseline_strategy, baseline_cap if baseline_strategy == "bounded" else None
+            variant = (strategy, signal["budget"]["max_repairs"], signal["budget"]["max_retries"]) if strategy.startswith("bounded") else (strategy, None, None)
+            if signal["fault"] != "clean" and not signal["recovery"]["triggered"]:
+                continue
+            key = signal["question_id"], signal["repeat"], signal["paired_first_call"]["response_sha256"]
+            success = signal["grade"]["correct"] if signal["fault"] == "clean" else signal["recovery"]["recovered"]
+            matched[(signal["fault"], *variant)][key] = success
+    if baseline[0] != "bounded":
+        baseline = (baseline[0], None, None)
     for row in summaries:
-        variant = row["strategy"], row["max_repairs"]
+        variant = row["strategy"], row["max_repairs"], row["max_retries"]
         reference = matched[(row["fault"], *baseline)]
         candidate = matched[(row["fault"], *variant)]
         delta = Counter(candidate[key] - reference[key] for key in candidate.keys() & reference.keys())
         row["paired_vs_baseline"] = {
-            "strategy": baseline[0], "max_repairs": baseline[1],
+            "strategy": baseline[0], "max_repairs": baseline[1], "max_retries": baseline[2],
             "wins": delta[1], "losses": delta[-1], "ties": delta[0], "pairs": sum(delta.values()),
         }
 
 
 def publish_batch(checkpoint: Checkpoint, tasks: list, *, settings: dict, run_id: str, config_sha: str,
-                  workers: int, runs_dir: Path, resume: bool) -> tuple[dict, int, int]:
+                  workers: int, runs_dir: Path, resume: bool, archive_dir=None) -> tuple[dict, int, int]:
     """汇总已完成的矩阵，写完正式产物后才删除断点。"""
     units = [checkpoint.units[key] for key, _, _ in tasks]
     records = [row for unit in units for row in unit["records"]]
@@ -395,7 +459,7 @@ def publish_batch(checkpoint: Checkpoint, tasks: list, *, settings: dict, run_id
     if settings["paired_first_call"]:
         variants = settings["variants"]
         baseline = next((variant for variant in variants if variant["strategy"] == "retry"), variants[0])
-        compare_pairs(summaries, records, (baseline["strategy"], baseline["max_repairs"]))
+        compare_pairs(summaries, records, (baseline["strategy"], baseline["max_repairs"], baseline["max_retries"]))
     shared_usage = collect_usage(unit["shared_usage"] for unit in units)
     continuation_usage = collect_usage(row.get("provider_usage", row["usage"]) for row in records)
     provider_usage = collect_usage((shared_usage, continuation_usage))
@@ -403,6 +467,19 @@ def publish_batch(checkpoint: Checkpoint, tasks: list, *, settings: dict, run_id
     experiment = {"run_id": run_id, "config_sha256": config_sha, "settings": settings, "workers_at_finish": workers,
                   "shared_usage": shared_usage, "provider_usage": provider_usage,
                   "provider_cost_cny": round(cost, 6) if cost is not None else None}
+    experiment["api_error_units"] = [
+        unit["key"] for unit in units if any(r["result"]["status"] == "model_error" for r in unit["records"])
+    ]
+    experiment["python"] = platform.python_version()
+    try:
+        experiment["git_head"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
+                                                          stderr=subprocess.DEVNULL, text=True).strip()
+    except (OSError, subprocess.CalledProcessError):
+        experiment["git_head"] = None
+    experiment["scheduled_units"] = [unit["key"] for unit in units]
+    experiment["completed_units"] = list(checkpoint.units)
+    if archive_dir:
+        archive(archive_dir, records, summaries, experiment)
     for row in summaries:
         row["experiment"] = experiment
     unpublished = unpublished_records(runs_dir / DEFAULT_LOG_PATH.name, records) if resume else records
@@ -411,10 +488,34 @@ def publish_batch(checkpoint: Checkpoint, tasks: list, *, settings: dict, run_id
     return outputs, len(records), len(summaries)
 
 
+class RequestPacer:
+    """限制进程内请求启动频率；不自动重发失败请求。"""
+
+    def __init__(self, interval):
+        """设定最小间隔，首个请求立即执行。"""
+        self.stop = Event()
+        self.interval = interval
+        self.lock = Lock()
+        self.next_time = 0.0
+
+    def __call__(self):
+        """共享时钟限制突发流量，包括首轮和后续模型请求。"""
+        with self.lock:
+            delay = self.next_time - monotonic()
+            if delay > 0:
+                sleep(delay)
+            if self.stop.is_set():
+                raise BillingUnavailable("模型接口返回 HTTP 402")
+            self.next_time = monotonic() + self.interval
+
+
 def main(argv=None) -> int:
     """批量运行试验，并写出逐条轨迹和分组指标。"""
     parser = build_parser()
     args = parser.parse_args(argv)
+    if not math.isfinite(args.request_interval) or args.request_interval < 0:
+        parser.error("请求间隔须为非负有限数")
+    args.pacer = RequestPacer(args.request_interval)
 
     strategies = [s.strip() for s in args.strategies.split(",") if s.strip()]
     faults = [f.strip() for f in args.faults.split(",") if f.strip()]
@@ -440,9 +541,23 @@ def main(argv=None) -> int:
             parser.error("--repair-limits 接受逗号分隔的非负整数。")
         if "bounded" not in strategies or min(repair_limits) < 0 or len(set(repair_limits)) != len(repair_limits):
             parser.error("--repair-limits 需要选择 bounded，且上限非负、无重复。")
-    variants = [(strategy, limit) for strategy in strategies
-                for limit in (repair_limits if strategy == "bounded" else [args.max_repairs])]
+    retry_limits = [args.max_retries]
+    if args.retry_limits is not None:
+        try:
+            retry_limits = [int(v) for v in args.retry_limits.split(",")]
+        except ValueError:
+            parser.error("--retry-limits 接受逗号分隔的非负整数")
+        if "bounded" not in strategies or min(retry_limits) < 0 or len(set(retry_limits)) != len(retry_limits):
+            parser.error("--retry-limits 需要 bounded 及不重复的非负上限")
+    variants = [(s, cap, retries) for s in strategies
+                for cap in (repair_limits if s == "bounded" else [args.max_repairs])
+                for retries in (retry_limits if s == "bounded" else [args.max_retries])]
 
+    if args.paired_controls:
+        if ("bounded" not in strategies or not args.paired_first_call or args.transient_mode != "local"
+                or args.feedback != "structured" or args.retry_limits or args.repair_limits):
+            parser.error("配对消融需要默认反馈、本地重试、首轮配对、bounded 和固定上限")
+        variants.extend((label, args.max_repairs, args.max_retries) for label in ("bounded_model", "bounded_plain"))
     prices = dict(price_in=args.price_in, price_out=args.price_out, price_in_cache_hit=args.price_in_cache_hit)
     if (any(value is not None and (not math.isfinite(value) or value < 0) for value in prices.values())
         or (any(value is not None for value in prices.values()) and (args.price_in is None or args.price_out is None))):
@@ -477,9 +592,27 @@ def main(argv=None) -> int:
     if not bank:
         parser.error("没有符合筛选条件的题目。")
 
+    if args.variant_db:
+        if not args.variant_db.is_file() or args.variant_db.resolve() == args.db.resolve():
+            parser.error("请指定独立的第二测试库")
+        if any("expected_variant_rows" not in case for case in bank):
+            parser.error("双库校验需要每题的 expected_variant_rows")
     if not args.db.is_file():
         parser.error(f"数据库不存在：{args.db}")
 
+    # 在发起付费请求前核对题库与实际使用的每份数据库。
+    for path, field in ((args.db, "expected_rows"), (args.variant_db, "expected_variant_rows")):
+        if path is None:
+            continue
+        validator = SQLQueryExecutor(path)
+        for case in bank:
+            if "reference_sql" not in case:
+                if args.mode == "scripted":
+                    parser.error(f"{case['id']} 缺少离线参考查询")
+                continue
+            check = validator.execute({"sql": case["reference_sql"]})
+            if check.is_error or check.data["truncated"] or check.data["rows"] != case[field]:
+                parser.error(f"{case['id']} 与数据库 {path.name} 的 {field} 不匹配")
     tag = args.tag or datetime.now().strftime("%Y%m%d_%H%M%S")
     run_id = args.resume or f"{tag}_{uuid.uuid4().hex[:8]}"
     checkpoint_path = args.runs_dir / f".checkpoint_{run_id}.jsonl"
@@ -490,10 +623,12 @@ def main(argv=None) -> int:
         parser.error(f"无法初始化评测：{exc}")
     config_sha = sha256(json.dumps(settings, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     tasks = [(f"{repeat}:{case['id']}", case, repeat) for repeat in range(1, args.repeat + 1) for case in bank]
+    if args.schedule_seed is not None:
+        random.Random(args.schedule_seed).shuffle(tasks)
     total = len(tasks) * len(faults) * len(variants)
     print(f"run_id={run_id} 模式={args.mode} 题目={len(bank)} 重复={args.repeat} 并行={args.workers} "
           f"故障={len(faults)} 策略配置={len(variants)} 共 {total} 个试验", flush=True)
-    stop = Event()
+    stop = args.pacer.stop
 
     def evaluate(key, case, repeat):
         """在当前配置下完成一道题的一轮试验。"""
@@ -504,8 +639,12 @@ def main(argv=None) -> int:
         run_pending(checkpoint, tasks, evaluate, args.workers, stop)
         outputs, record_count, summary_count = publish_batch(
             checkpoint, tasks, settings=settings, run_id=run_id, config_sha=config_sha,
-            workers=args.workers, runs_dir=args.runs_dir, resume=bool(args.resume),
+            workers=args.workers, runs_dir=args.runs_dir, resume=bool(args.resume), archive_dir=args.archive_dir,
         )
+    except BillingUnavailable as exc:
+        print(f"{exc}，评测暂停。已保存 {len(checkpoint.units)}/{len(tasks)} 个题目轮次。"
+              f"额度恢复后使用 --resume {run_id} 继续。")
+        return 2
     except KeyboardInterrupt:
         print(f"\n已保存 {len(checkpoint.units)}/{len(tasks)} 个题目轮次。使用 --resume {run_id} 继续。")
         return 130
